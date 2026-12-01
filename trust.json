@@ -1,0 +1,10 @@
+{
+  "files": {
+    "dismissals.jsonl": "12f13f8cd988438e0decc0f7b91698cd53dc73feae61a92c8ba4a6bb90efb49c",
+    "memory/INDEX.md": "da778dc8c6ee7923c062ac7acf94b68a20f52e00a3d95ae9178141990b271e0d",
+    "memory/notes/iframe-message-target-wire-value.md": "83591ee6faca21061cd80197ade605f4bb994eafbc463315b61f2d976ad2825e",
+    "memory/notes/react-native-kdf-crypto-injection.md": "1b8974bf8ed5562a7489273c16ef4ef42a31ca45de25c978376541c603460bd4"
+  },
+  "sealed": "9bbbd6eced82e2e0ad80a6676f8fb8a203685601",
+  "version": 1
+}
