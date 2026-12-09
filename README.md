@@ -102,6 +102,8 @@ pnpm test     # Run tests
 
 ## Publishing
 
+Changesets CLI v3 needs Node `^22.11`, `^24` or `>=26`. CI and the release flow run Node LTS.
+
 ```bash
 pnpm changeset          # Create a changeset
 pnpm version:packages   # Version packages
