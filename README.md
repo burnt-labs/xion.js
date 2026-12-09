@@ -102,7 +102,7 @@ pnpm test     # Run tests
 
 ## Publishing
 
-Changesets CLI v3 needs Node `^22.11`, `^24` or `>=26`. CI and the release flow run Node LTS.
+Use Node `^22.11`, `^24` or `>=26` locally. That is Changesets CLI v3's `engines` range; the root `package.json` declares it too, so `pnpm install` warns on any other Node. CI and the release flow use `node-version: lts/*`.
 
 ```bash
 pnpm changeset          # Create a changeset

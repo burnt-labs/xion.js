@@ -29,6 +29,9 @@
     "generate:daodao-indexer-types:local": "pnpm --filter @burnt-labs/signers generate:daodao-indexer-types:local"
   },
   "packageManager": "pnpm@8.9.0",
+  "engines": {
+    "node": "^22.11 || ^24 || >=26"
+  },
   "dependencies": {
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.1.0",
