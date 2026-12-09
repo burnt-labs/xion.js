@@ -102,7 +102,7 @@ pnpm test     # Run tests
 
 ## Publishing
 
-Use Node `^22.11`, `^24` or `>=26` locally. That is Changesets CLI v3's `engines` range; the root `package.json` declares it too, so `pnpm install` warns on any other Node. CI and the release flow use `node-version: lts/*`.
+Use a Node version that satisfies `engines.node` in the root `package.json` locally. That field copies Changesets CLI v3's `engines` range, and `pnpm install` warns on any Node outside it. CI and the release flow use `node-version: lts/*`.
 
 ```bash
 pnpm changeset          # Create a changeset
