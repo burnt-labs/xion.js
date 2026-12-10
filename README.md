@@ -102,6 +102,12 @@ pnpm test     # Run tests
 
 ## Publishing
 
+Node versions:
+
+- **Locally:** use a Node version that satisfies `engines.node` in the root `package.json`. That field copies Changesets CLI v3's Node engine range, and `pnpm install` warns on any Node outside it.
+- **CI:** this repo's CI workflows set `node-version: lts/*`.
+- **Releases:** `release.yml` sets no Node version itself; the shared [`npm-changesets.yml`](https://github.com/burnt-labs/github-workflows/blob/v1.11.1/.github/workflows/npm-changesets.yml) workflow it calls sets `lts/*`.
+
 ```bash
 pnpm changeset          # Create a changeset
 pnpm version:packages   # Version packages

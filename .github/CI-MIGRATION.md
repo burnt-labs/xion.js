@@ -54,11 +54,13 @@ This section originally kept `release.yml` bespoke and on GitHub-hosted
   one included, and fails the job on its own exit status. That matches the
   former `if: always() && (failure || published)` dependency-train step.
 
-`release.yml` is now a thin caller of `npm-changesets.yml` pinned to v1.10.0.
+`release.yml` is now a thin caller of `npm-changesets.yml`, pinned to v1.11.1
+(the first release that passes changesets/action v2's input names; DO-620).
 It keeps the `release.yml` filename (the packages' npm trusted publisher),
 `id-token: write`, `pnpm version:packages`, `pnpm publish:packages`, the version
-pull request title and commit message, signed `commitMode: github-api` (set by
-the shared flow), and the dependency-train check as `post-publish-command`.
+pull request title and commit message, version commits pushed through the
+GitHub API, which GitHub signs (`push-with-git-cli: false`, set by the shared
+flow), and the dependency-train check as `post-publish-command`.
 The shared flow runs the gates in `.github/quality-policy.jsonc` before it
 versions or publishes, and requests provenance only for a public repository,
 which this one is.

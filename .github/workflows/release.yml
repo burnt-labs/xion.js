@@ -33,7 +33,7 @@ jobs:
       pull-requests: write
       # npm trusted publishing (OIDC).
       id-token: write
-    uses: burnt-labs/github-workflows/.github/workflows/npm-changesets.yml@c7814463307c0e3d8025dca0e028cb3361e26c8e # v1.10.0
+    uses: burnt-labs/github-workflows/.github/workflows/npm-changesets.yml@5624271eb94c885c6cd2845366a6d5f2995137f4 # v1.11.1
     with:
       version-command: pnpm version:packages
       publish-command: pnpm publish:packages
