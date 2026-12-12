@@ -126,6 +126,8 @@ jobs:
           INTEGRATION_TEST_TIMEOUT: ${{ env.INTEGRATION_TEST_TIMEOUT }}
           NODE_ENV: test
           CI: true
+          # Ubicloud hosts outside FSN1 stall on IPv6 for 10+ s; connect over IPv4
+          NODE_OPTIONS: --dns-result-order=ipv4first
         run: |
           echo "Running integration tests"
           echo "Environment: $TEST_ENVIRONMENT"
