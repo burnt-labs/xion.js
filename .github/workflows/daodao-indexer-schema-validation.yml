@@ -21,6 +21,9 @@ jobs:
     name: Validate Generated Types Against Live DaoDAO Indexer Schema
     runs-on: ubicloud-standard-4
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
 
     steps:
       - name: Checkout
