@@ -1,7 +1,9 @@
 {
   "files": {
+    "memory/INDEX.md": "3e059bb7691a5fdf2f3a3ea717c3e82e3e8f54fd41b8a7e407409d8f7954a362",
+    "memory/notes/daodao-live-schema-drift-gate.md": "237a3b11878c64c71266326eff35d82ab9cb0e1ca8dfe483f4a2e7240de943bf",
     "stats.json": "6388fd67dda7d462268f97471f96a6e4af458ef5a0fcdacdd532a0a8aff1cc3a"
   },
-  "sealed": "21f9d78399e2c31b9e2434d579cd2c3d12471b5a",
+  "sealed": "dc649936471e9843761889017bb8738dbde1525e",
   "version": 1
 }
