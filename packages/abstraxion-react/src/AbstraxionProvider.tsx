@@ -10,7 +10,6 @@ import {
 import {
   AccountStateGuards,
   createAbstraxionRuntime,
-  extractIndexerAuthToken,
   RedirectController,
   SignerController,
 } from "@burnt-labs/abstraxion-js";
@@ -58,7 +57,6 @@ export interface AbstraxionContextProps {
   treasury?: string;
   feeGranter?: string;
   indexerUrl?: string;
-  indexerAuthToken?: string;
   treasuryIndexerUrl?: string;
 
   // Authentication
@@ -113,7 +111,6 @@ const defaultContextValue: AbstraxionContextProps = {
   treasury: undefined,
   feeGranter: undefined,
   indexerUrl: undefined,
-  indexerAuthToken: undefined,
   treasuryIndexerUrl: undefined,
 
   authMode: "redirect",
@@ -267,7 +264,6 @@ export function AbstraxionProvider({
       treasury: normalizedConfig.treasury,
       feeGranter: normalizedConfig.feeGranter,
       indexerUrl: indexer?.url,
-      indexerAuthToken: extractIndexerAuthToken(indexer),
       treasuryIndexerUrl: treasuryIndexer?.url,
 
       authMode,

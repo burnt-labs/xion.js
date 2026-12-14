@@ -148,46 +148,9 @@ export const mockRpcResponses = {
 
 /**
  * Mock indexer responses for testing account discovery
- * Provides mock responses in the format returned by Numia and SubQuery indexers
+ * Provides mock responses in the format returned by SubQuery indexers
  */
 export const mockIndexerResponses = {
-  /**
-   * Numia indexer response format
-   */
-  numia: {
-    /**
-     * Successful response with account data
-     */
-    success: {
-      accounts: [
-        {
-          account_address: mockSmartAccounts.withSecp256k1.id,
-          code_id: 1,
-          authenticators: [
-            {
-              authenticator_id: mockAuthenticators.secp256k1.id,
-              authenticator_type: mockAuthenticators.secp256k1.type,
-              authenticator_index: 0,
-            },
-          ],
-        },
-      ],
-    },
-    /**
-     * Empty response (no accounts found)
-     */
-    empty: {
-      accounts: [],
-    },
-    /**
-     * Error response
-     */
-    error: {
-      error: "Indexer unavailable",
-      status: 503,
-    },
-  },
-
   /**
    * SubQuery GraphQL response format
    */

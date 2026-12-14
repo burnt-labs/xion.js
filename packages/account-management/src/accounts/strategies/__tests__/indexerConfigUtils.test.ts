@@ -3,10 +3,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import {
-  convertIndexerConfig,
-  extractIndexerAuthToken,
-} from "../indexerConfigUtils";
+import { convertIndexerConfig } from "../indexerConfigUtils";
 
 describe("convertIndexerConfig", () => {
   it("returns undefined without a config", () => {
@@ -52,38 +49,9 @@ describe("convertIndexerConfig", () => {
     ).toEqual({ type: "subquery", url: "https://sq.example.com", codeId: 5 });
   });
 
-  it("treats an untyped config as Numia", () => {
-    expect(
-      convertIndexerConfig({
-        url: "https://numia.example.com",
-        authToken: "t",
-      }),
-    ).toEqual({
-      type: "numia",
-      url: "https://numia.example.com",
-      authToken: "t",
-    });
-  });
-});
-
-describe("extractIndexerAuthToken", () => {
-  it("has no token for DaoDao", () => {
-    expect(
-      extractIndexerAuthToken({
-        type: "daodao",
-        url: "https://daodaoindexer.burnt.com",
-        chainId: "xion-mainnet-1",
-      }),
-    ).toBeUndefined();
-  });
-
-  it("returns a Numia token", () => {
-    expect(
-      extractIndexerAuthToken({
-        type: "numia",
-        url: "https://numia.example.com",
-        authToken: "t",
-      }),
-    ).toBe("t");
+  it("rejects a config without a type", () => {
+    expect(() =>
+      convertIndexerConfig({ url: "https://indexer.example.com" } as never),
+    ).toThrow(/set indexer.type to "daodao" or "subquery"/);
   });
 });

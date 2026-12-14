@@ -2,7 +2,7 @@
  * Utilities for converting user-facing indexer configs to AccountIndexerConfig
  *
  * These utilities are generic and work with any user-facing indexer config type
- * that matches the shape of the discriminated union (DaoDao, Subquery or Numia).
+ * that matches the shape of the discriminated union (DaoDao or Subquery).
  */
 
 import type {
@@ -12,35 +12,14 @@ import type {
 import type { SmartAccountContractConfig } from "../../types";
 
 /**
- * Extract authentication token from indexer config
- * Only available for Numia indexers
- *
- * @param indexerConfig - User-facing indexer configuration
- * @returns Authentication token if Numia indexer, undefined otherwise
- */
-export function extractIndexerAuthToken(
-  indexerConfig?: UserIndexerConfig,
-): string | undefined {
-  if (!indexerConfig) {
-    return undefined;
-  }
-
-  // Only Numia indexers have authToken
-  if (indexerConfig.type !== "subquery" && indexerConfig.type !== "daodao") {
-    return "authToken" in indexerConfig ? indexerConfig.authToken : undefined;
-  }
-
-  return undefined;
-}
-
-/**
  * Convert user-facing indexer config to internal AccountIndexerConfig
  * Handles type conversion and derives codeId from smartAccountContract for Subquery indexers
  *
  * @param indexerConfig - User-facing indexer configuration
  * @param smartAccountContract - Smart account contract config (required for Subquery codeId)
  * @returns AccountIndexerConfig for use with account strategies, or undefined if no indexer config
- * @throws Error if Subquery indexer is used without codeId in smartAccountContract
+ * @throws Error if Subquery indexer is used without codeId in smartAccountContract,
+ *         or if `type` is missing or unknown
  */
 export function convertIndexerConfig(
   indexerConfig: UserIndexerConfig | undefined,
@@ -75,12 +54,7 @@ export function convertIndexerConfig(
     };
   }
 
-  // Handle Numia indexer (type is 'numia' or undefined)
-  // TypeScript narrows to Numia variant after Subquery check
-  return {
-    type: "numia" as const,
-    url: indexerConfig.url,
-    authToken:
-      "authToken" in indexerConfig ? indexerConfig.authToken : undefined,
-  };
+  throw new Error(
+    `Unsupported indexer type ${JSON.stringify((indexerConfig as { type?: unknown }).type)}: set indexer.type to "daodao" or "subquery".`,
+  );
 }
