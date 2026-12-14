@@ -5332,7 +5332,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** retrieves all feegrant allowances for this account */
+        /** retrieves the active feegrant allowances for this account, ordered by the other address (grantee for "granted", granter for "received"). Without `limit` or `startAfter`, all allowances are returned if there are at most 1000; otherwise the request fails and must be paginated. With `limit` or `startAfter`, one page is returned: pass the grantee (or granter for "received") of the last item as `startAfter` to get the next page, and stop once a page has fewer than `limit` items. Not available over block or time ranges. */
         get: operations["feegrant_allowances_3014114"];
         put?: never;
         post?: never;
@@ -14782,6 +14782,10 @@ export interface operations {
             query?: {
                 /** @description type of allowances to retrieve: "granted" (default) or "received" */
                 type?: "granted" | "received";
+                /** @description maximum number of allowances to return (default 100 when paginating, max 1000) */
+                limit?: number;
+                /** @description return allowances whose grantee (or granter for "received") sorts after this address; set it to the last item of the previous page */
+                startAfter?: string;
             };
             header?: never;
             path: {
