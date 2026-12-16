@@ -1,10 +1,5 @@
 import { bech32 } from "bech32";
-import {
-  TxRaw,
-  AuthInfo,
-  SignDoc,
-  Fee,
-} from "cosmjs-types/cosmos/tx/v1beta1/tx";
+import { TxRaw, AuthInfo, SignDoc } from "cosmjs-types/cosmos/tx/v1beta1/tx";
 import {
   GeneratedType,
   Registry,
@@ -18,6 +13,7 @@ import {
   defaultRegistryTypes,
   DeliverTxResponse,
   GasPrice,
+  isDynamicGasPriceConfig,
   SignerData,
   SigningStargateClientOptions,
   StdFee,
@@ -51,6 +47,10 @@ import {
   SimulateRequest,
 } from "cosmjs-types/cosmos/tx/v1beta1/service";
 import { normalizeMessages } from "../../tx-payload/normalize";
+import {
+  estimateFeeWithFeeAttached,
+  feeForSimulation,
+} from "../../fees/feeAttached";
 
 export const AADefaultRegistryTypes: ReadonlyArray<[string, GeneratedType]> = [
   ...defaultRegistryTypes,
@@ -73,6 +73,10 @@ function createDefaultRegistry(): Registry {
 export class AAClient extends SigningCosmWasmClient {
   /// The signer used to crate AA signatures
   public abstractSigner: AASigner;
+  /// The gas price from the client options, used for "auto" fees
+  private readonly aaGasPrice: SigningStargateClientOptions["gasPrice"];
+  /// cosmjs's default "auto" multiplier (SigningStargateClient)
+  private readonly aaDefaultGasMultiplier = 1.4;
   public static async connectWithSigner(
     endpoint: string,
     signer: AASigner,
@@ -93,6 +97,86 @@ export class AAClient extends SigningCosmWasmClient {
   ) {
     super(cometClient, signer, options);
     this.abstractSigner = signer;
+    this.aaGasPrice = options.gasPrice;
+  }
+
+  /**
+   * Same as cosmjs, except that `"auto"` and multiplier fees are estimated
+   * with the fee attached (see `estimateFeeWithFeeAttached`), so the gas
+   * limit covers the chain's fee deduction.
+   */
+  public override async signAndBroadcast(
+    signerAddress: string,
+    messages: readonly EncodeObject[],
+    fee: StdFee | "auto" | number,
+    memo = "",
+    timeoutHeight?: bigint,
+  ): Promise<DeliverTxResponse> {
+    const usedFee = await this.resolveAutoFee(
+      signerAddress,
+      messages,
+      fee,
+      memo,
+    );
+    return super.signAndBroadcast(
+      signerAddress,
+      messages,
+      usedFee,
+      memo,
+      timeoutHeight,
+    );
+  }
+
+  /** `signAndBroadcast` without waiting for the block; same fee handling. */
+  public override async signAndBroadcastSync(
+    signerAddress: string,
+    messages: readonly EncodeObject[],
+    fee: StdFee | "auto" | number,
+    memo = "",
+    timeoutHeight?: bigint,
+  ): Promise<string> {
+    const usedFee = await this.resolveAutoFee(
+      signerAddress,
+      messages,
+      fee,
+      memo,
+    );
+    return super.signAndBroadcastSync(
+      signerAddress,
+      messages,
+      usedFee,
+      memo,
+      timeoutHeight,
+    );
+  }
+
+  /**
+   * Turns `"auto"` or a multiplier into a concrete fee, simulating with the
+   * fee attached. A dynamic (fee market) gas price is left to cosmjs, which
+   * estimates in one pass; XION uses a static gas price.
+   */
+  private async resolveAutoFee(
+    signerAddress: string,
+    messages: readonly EncodeObject[],
+    fee: StdFee | "auto" | number,
+    memo: string,
+  ): Promise<StdFee | "auto" | number> {
+    if (fee !== "auto" && typeof fee !== "number") {
+      return fee;
+    }
+    const gasPrice = this.aaGasPrice;
+    // No gas price: cosmjs throws its usual error. Dynamic: cosmjs prices it.
+    if (!gasPrice || isDynamicGasPriceConfig(gasPrice)) {
+      return fee;
+    }
+    const multiplier =
+      typeof fee === "number" ? fee : this.aaDefaultGasMultiplier;
+    return estimateFeeWithFeeAttached(
+      (simFee) => this.simulate(signerAddress, messages, memo, simFee),
+      gasPrice,
+      multiplier,
+      { roundGas: Math.ceil },
+    );
   }
 
   /**
@@ -213,9 +297,16 @@ export class AAClient extends SigningCosmWasmClient {
   /**
    * Simulates a transaction and returns the gas used.
    *
+   * Without `fee` the simulated AuthInfo has no fee amount, so the chain
+   * skips fee deduction and the estimate leaves out its gas (about 18k for
+   * uxion, about 26k for IBC denoms). Pass the fee the transaction will pay
+   * to include it; `signAndBroadcast` with `"auto"` or a multiplier does this
+   * itself.
+   *
    * @param {string} signerAddress - The address of the signer.
    * @param {readonly EncodeObject[]} messages - An array of messages to include in the transaction.
    * @param {string | undefined} memo - An optional memo to include in the transaction.
+   * @param {StdFee} [fee] - The fee to attach to the simulated transaction.
    * @returns {Promise<number>} - The gas used by the simulated transaction.
    * @throws Will throw an error if the account is not found or if the query client cannot be retrieved.
    */
@@ -223,6 +314,7 @@ export class AAClient extends SigningCosmWasmClient {
     signerAddress: string,
     messages: readonly EncodeObject[],
     memo: string | undefined,
+    fee?: StdFee,
   ): Promise<number> {
     const { sequence } = await this.getSequence(signerAddress);
     const accountFromSigner = (await this.abstractSigner.getAccounts()).find(
@@ -248,7 +340,7 @@ export class AAClient extends SigningCosmWasmClient {
     const queryService = new ServiceClientImpl(rpc);
 
     const authInfo = AuthInfo.fromPartial({
-      fee: Fee.fromPartial({}),
+      fee: feeForSimulation(fee),
       signerInfos: [
         {
           publicKey: {

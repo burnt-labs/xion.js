@@ -13,7 +13,7 @@
  */
 
 import { bech32 } from "bech32";
-import { TxRaw, AuthInfo, Fee } from "cosmjs-types/cosmos/tx/v1beta1/tx";
+import { TxRaw, AuthInfo } from "cosmjs-types/cosmos/tx/v1beta1/tx";
 import {
   ServiceClientImpl,
   SimulateRequest,
@@ -24,6 +24,7 @@ import {
   createProtobufRpcClient,
   QueryClient,
   setupAuthExtension,
+  type StdFee,
 } from "@cosmjs/stargate";
 import { Comet38Client } from "@cosmjs/tendermint-rpc";
 import { Uint53 } from "@cosmjs/math";
@@ -31,6 +32,7 @@ import { NilPubKey } from "@burnt-labs/xion-types/abstractaccount/v1/account";
 import { AADefaultRegistryTypes } from "./client";
 import { customAccountFromAny } from ".";
 import { normalizeMessages } from "../../tx-payload/normalize";
+import { feeForSimulation } from "../../fees/feeAttached";
 
 /**
  * Simulate a transaction against the XION chain using NilPubKey.
@@ -43,6 +45,9 @@ import { normalizeMessages } from "../../tx-payload/normalize";
  * @param signerAddress - The abstract account address to simulate as
  * @param messages - Messages to include in the simulation
  * @param memo - Optional transaction memo
+ * @param fee - Optional fee to attach. Without it the chain skips fee
+ *   deduction, so the result leaves out that gas (about 18k for uxion, about
+ *   26k for IBC denoms).
  * @returns Gas units used by the simulated transaction
  */
 export async function simulateWithNilPubkey(
@@ -50,6 +55,7 @@ export async function simulateWithNilPubkey(
   signerAddress: string,
   messages: readonly EncodeObject[],
   memo: string | undefined,
+  fee?: StdFee,
 ): Promise<number> {
   const cometClient = await Comet38Client.connect(rpcUrl);
 
@@ -76,7 +82,7 @@ export async function simulateWithNilPubkey(
     const pubkey = Uint8Array.from(pubKeyBytes);
 
     const authInfo = AuthInfo.fromPartial({
-      fee: Fee.fromPartial({}),
+      fee: feeForSimulation(fee),
       signerInfos: [
         {
           publicKey: {
