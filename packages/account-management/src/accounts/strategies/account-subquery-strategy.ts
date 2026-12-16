@@ -3,7 +3,7 @@
  * Based on dashboard's src/indexer-strategies/subquery-indexer-strategy.ts
  *
  * Subquery provides account addresses and authenticators but not code_id,
- * so code_id must be configured (same pattern as RPC and Numia strategies)
+ * so code_id must be configured (same pattern as the RPC strategy)
  */
 
 import { IndexerStrategy, SmartAccountWithCodeId } from "../../types/indexer";
