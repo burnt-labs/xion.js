@@ -12,7 +12,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AbstractAccount } from "@burnt-labs/xion-types/abstractaccount/v1/account";
-import { TxRaw } from "cosmjs-types/cosmos/tx/v1beta1/tx";
+import { AuthInfo, TxRaw } from "cosmjs-types/cosmos/tx/v1beta1/tx";
 import { testAccounts } from "../../../testing/fixtures";
 
 // ── Network mocks (hoisted before module resolution) ─────────────────
@@ -201,5 +201,19 @@ describe("simulateWithNilPubkey", () => {
     const decoded = TxRaw.decode(req.txBytes);
     expect(decoded.signatures).toHaveLength(1);
     expect(decoded.signatures[0].length).toBeGreaterThan(0);
+  });
+
+  it("attaches the fee to AuthInfo only when one is given", async () => {
+    await simulateWithNilPubkey(RPC, testAccounts.existing, [MSG_SEND], "");
+    await simulateWithNilPubkey(RPC, testAccounts.existing, [MSG_SEND], "", {
+      amount: [{ denom: "uxion", amount: "98" }],
+      gas: "97000",
+    });
+    const fees = mockSimulate.mock.calls.map(
+      ([req]) => AuthInfo.decode(TxRaw.decode(req.txBytes).authInfoBytes).fee,
+    );
+    expect(fees[0]?.amount).toEqual([]);
+    expect(fees[1]?.amount).toEqual([{ denom: "uxion", amount: "98" }]);
+    expect(fees[1]?.gasLimit).toBe(97_000n);
   });
 });

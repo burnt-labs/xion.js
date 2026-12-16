@@ -163,8 +163,22 @@ describe("RequireSigningClient — simulate", () => {
       "xion1addr",
       sampleMessages,
       "memo",
+      undefined,
     );
     expect(gas).toBe(100000);
+  });
+
+  it("passes a fee through to simulateWithNilPubkey", async () => {
+    const fee = { amount: [{ denom: "uxion", amount: "100" }], gas: "100000" };
+    await client.simulate("xion1addr", sampleMessages, "memo", fee);
+
+    expect(simulateWithNilPubkey).toHaveBeenCalledWith(
+      RPC_URL,
+      "xion1addr",
+      sampleMessages,
+      "memo",
+      fee,
+    );
   });
 
   it("never calls the strategy fn when simulating", async () => {
@@ -180,6 +194,7 @@ describe("RequireSigningClient — simulate", () => {
       RPC_URL,
       "xion1addr",
       sampleMessages,
+      undefined,
       undefined,
     );
   });

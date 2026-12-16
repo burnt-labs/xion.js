@@ -1,5 +1,9 @@
 import { customAccountFromAny, getRpcClient } from "./utils";
 import {
+  estimateFeeWithFeeAttached,
+  feeForSimulation,
+} from "@burnt-labs/signers";
+import {
   DeliverTxResponse,
   SigningCosmWasmClient,
   SigningCosmWasmClientOptions,
@@ -12,14 +16,13 @@ import {
 } from "@cosmjs/proto-signing";
 import {
   type Account,
-  calculateFee,
   createProtobufRpcClient,
   GasPrice,
   type SignerData,
   type StdFee,
   Coin,
 } from "@cosmjs/stargate";
-import { AuthInfo, Fee, TxRaw } from "cosmjs-types/cosmos/tx/v1beta1/tx";
+import { AuthInfo, TxRaw } from "cosmjs-types/cosmos/tx/v1beta1/tx";
 import { MsgExec } from "cosmjs-types/cosmos/authz/v1beta1/tx";
 import { CometClient, HttpEndpoint } from "@cosmjs/tendermint-rpc";
 import { Uint53 } from "@cosmjs/math";
@@ -147,11 +150,21 @@ export class GranteeSignerClient extends SigningCosmWasmClient {
     return { signerAddress, messages };
   }
 
+  /**
+   * Simulates the transaction and returns the gas it used.
+   *
+   * Without `fee` the simulated AuthInfo carries only the granter, so the
+   * chain skips fee deduction and the estimate leaves out its gas (about 18k
+   * for uxion, about 26k for IBC denoms). Pass the fee the transaction will
+   * pay to include it; `signAndBroadcast` with `"auto"` or a multiplier does
+   * this itself.
+   */
   public async simulate(
     signerAddress: string,
     messages: readonly EncodeObject[],
     memo: string | undefined,
     feeGranter?: string,
+    fee?: StdFee,
   ): Promise<number> {
     const {
       signerAddress: transformedSignerAddress,
@@ -178,7 +191,7 @@ export class GranteeSignerClient extends SigningCosmWasmClient {
     const queryService = new ServiceClientImpl(rpc);
 
     const authInfo = AuthInfo.fromPartial({
-      fee: Fee.fromPartial({ granter: feeGranter }),
+      fee: feeForSimulation(fee, feeGranter),
       signerInfos: [
         {
           publicKey: encodePubkey(pubkey),
@@ -242,23 +255,23 @@ export class GranteeSignerClient extends SigningCosmWasmClient {
           "Gas price must be set in the client options when auto gas is used",
         );
       }
-      const gasEstimation = await this.simulate(
-        transformedSignerAddress,
-        transformedMessages,
-        memo,
-        granter,
-      );
       const multiplier =
         typeof fee == "number" ? fee : this._defaultGasMultiplier;
-      const calculatedFee = calculateFee(
-        Math.round(gasEstimation * multiplier),
+      // Two passes: the second simulation carries the fee from the first, so
+      // the estimate includes the gas the chain spends deducting it.
+      usedFee = await estimateFeeWithFeeAttached(
+        (simFee) =>
+          this.simulate(
+            transformedSignerAddress,
+            transformedMessages,
+            memo,
+            granter,
+            simFee,
+          ),
         this._gasPrice,
+        multiplier,
+        { granter },
       );
-
-      usedFee = {
-        ...calculatedFee,
-        granter,
-      };
     } else {
       usedFee = { ...fee, granter };
     }

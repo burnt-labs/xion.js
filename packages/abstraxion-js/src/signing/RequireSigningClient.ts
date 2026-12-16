@@ -80,13 +80,23 @@ export class RequireSigningClient {
    * @param signerAddress - The abstract account address to simulate as
    * @param messages - Messages to estimate gas for
    * @param memo - Optional memo
+   * @param fee - Optional fee to attach, so the estimate includes the gas
+   *   the chain spends deducting it (about 18k for uxion, about 26k for IBC
+   *   denoms)
    * @returns Gas units used
    */
   async simulate(
     signerAddress: string,
     messages: readonly EncodeObject[],
     memo: string | undefined,
+    fee?: StdFee,
   ): Promise<number> {
-    return simulateWithNilPubkey(this.rpcUrl, signerAddress, messages, memo);
+    return simulateWithNilPubkey(
+      this.rpcUrl,
+      signerAddress,
+      messages,
+      memo,
+      fee,
+    );
   }
 }
