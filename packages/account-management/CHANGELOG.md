@@ -1,5 +1,13 @@
 # @burnt-labs/account-management
 
+## 1.0.0-alpha.18
+
+### Patch Changes
+
+- Updated dependencies [[`c3dbc20`](https://github.com/burnt-labs/xion.js/commit/c3dbc2073692c7f382ea754a9fe15ab9f49c67e8), [`114d5bb`](https://github.com/burnt-labs/xion.js/commit/114d5bbde0058ce0d4662cf3df77357787992135)]:
+  - @burnt-labs/signers@1.0.0-alpha.14
+  - @burnt-labs/abstraxion-core@1.0.0-alpha.76
+
 ## 1.0.0-alpha.17
 
 ### Major Changes
