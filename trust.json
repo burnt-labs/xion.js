@@ -1,10 +1,11 @@
 {
   "files": {
     "dismissals.jsonl": "747f982a9627aa795ecee4933fb70737fcdedeb33b2bced31d6cf02d86ac1a12",
-    "memory/INDEX.md": "3e059bb7691a5fdf2f3a3ea717c3e82e3e8f54fd41b8a7e407409d8f7954a362",
+    "memory/INDEX.md": "315d908928504436629262dc9c42097f69257e67385538587290596eb472fc49",
+    "memory/notes/auto-fee-simulation-includes-fee-deduction.md": "9ed87dde06cf1f6dab7679003c87fc34395a2892c7e85846509a9b7d64fb5bda",
     "memory/notes/daodao-live-schema-drift-gate.md": "237a3b11878c64c71266326eff35d82ab9cb0e1ca8dfe483f4a2e7240de943bf",
     "stats.json": "dde64de2e86661de27c86f1897417d3c3055e1103d220fc88854bf522681b839"
   },
-  "sealed": "1fffa5da5f76b1e46981156a59fff3566fd54628",
+  "sealed": "365b5a5929575d3fa25dc02ad70ae1e7efeb3107",
   "version": 1
 }
