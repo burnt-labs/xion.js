@@ -4,8 +4,8 @@
     "memory/INDEX.md": "315d908928504436629262dc9c42097f69257e67385538587290596eb472fc49",
     "memory/notes/auto-fee-simulation-includes-fee-deduction.md": "9ed87dde06cf1f6dab7679003c87fc34395a2892c7e85846509a9b7d64fb5bda",
     "memory/notes/daodao-live-schema-drift-gate.md": "237a3b11878c64c71266326eff35d82ab9cb0e1ca8dfe483f4a2e7240de943bf",
-    "stats.json": "dde64de2e86661de27c86f1897417d3c3055e1103d220fc88854bf522681b839"
+    "stats.json": "fd52c01f7120ac3c1317dff8e53766128a794c573a0fdf0561040d160aa8a3d6"
   },
-  "sealed": "844aa92b9944adc5439464c4fb2d693fc65c2683",
+  "sealed": "cb3a4b0680cee84a7ff15437c7118cf745fb8cf7",
   "version": 1
 }
