@@ -249,7 +249,7 @@ describe("format-permissions.test.ts - Breaking Things", () => {
         const parsed = parseCoinString(coinStr);
         const formatted = formatCoins(coinStr);
         // formatCoins returns human-readable, can't round-trip back to original
-        expect(formatted).toBe("1 XION");
+        expect(formatted).toBe("1 VERONA");
         expect(parsed).toEqual([{ amount: "1000000", denom: "uxion" }]);
       });
     });
@@ -272,19 +272,19 @@ describe("format-permissions.test.ts - Breaking Things", () => {
     describe("Multiple Coins Edge Cases", () => {
       it("should handle empty coins in comma-separated string", () => {
         const result = formatCoins("1000000uxion,,2000000usdc");
-        expect(result).toContain("1 XION");
+        expect(result).toContain("1 VERONA");
         // Empty coin is filtered out, so only 2 coins remain
         expect(result.split(", ").length).toBeGreaterThanOrEqual(1);
       });
 
       it("should handle trailing comma", () => {
         const result = formatCoins("1000000uxion,");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle leading comma", () => {
         const result = formatCoins(",1000000uxion");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle only commas", () => {
@@ -294,28 +294,28 @@ describe("format-permissions.test.ts - Breaking Things", () => {
 
       it("should handle mixed valid/invalid coins", () => {
         const result = formatCoins("1000000uxion,invalid,2000000usdc");
-        expect(result).toContain("1 XION");
+        expect(result).toContain("1 VERONA");
         // Invalid coin is filtered out
         expect(result.split(", ").length).toBeGreaterThanOrEqual(1);
       });
 
       it("should handle duplicate coins", () => {
         const result = formatCoins("1000000uxion,1000000uxion");
-        expect(result).toBe("1 XION, 1 XION");
+        expect(result).toBe("1 VERONA, 1 VERONA");
       });
 
       it("should preserve order of coins", () => {
         const result = formatCoins("2000000usdc,1000000uxion");
         // Order is preserved, but formatting may differ
         expect(result).toContain("USDC");
-        expect(result).toContain("XION");
+        expect(result).toContain("VERONA");
       });
     });
 
     describe("USDC Denom Edge Cases", () => {
       it("should not format as USDC when usdcDenom provided but coin doesn't match", () => {
         const result = formatCoins("1000000uxion", "usdc");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle USDC with malformed amount", () => {
@@ -325,7 +325,7 @@ describe("format-permissions.test.ts - Breaking Things", () => {
 
       it("should handle empty usdcDenom", () => {
         const result = formatCoins("1000000uxion", "");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle multiple USDC coins", () => {
@@ -408,19 +408,19 @@ describe("format-permissions.test.ts - Breaking Things", () => {
 
       it("should handle amount with leading zeros", () => {
         const result = formatCoins("0001000000uxion");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle amount that becomes 0 after division", () => {
         const result = formatCoins("1uxion");
-        expect(result).toBe("0.000001 XION");
+        expect(result).toBe("0.000001 VERONA");
       });
     });
 
     describe("Combination Tests", () => {
       it("should handle mix of known/unknown denoms", () => {
         const result = formatCoins("1000000uxion,2000000unknown");
-        expect(result).toContain("1 XION");
+        expect(result).toContain("1 VERONA");
         expect(result).toContain("2000000 UNKNOWN");
       });
 
@@ -429,14 +429,14 @@ describe("format-permissions.test.ts - Breaking Things", () => {
           "1000000uxion,2000000usdc,3000000unknown",
           "usdc",
         );
-        expect(result).toContain("1 XION");
+        expect(result).toContain("1 VERONA");
         expect(result).toContain("2 USDC");
         expect(result).toContain("3000000 UNKNOWN");
       });
 
       it("should handle all edge cases in one string", () => {
         const result = formatCoins("0uxion,-100usdc,invalid,1000000ibc/123");
-        expect(result).toContain("0 XION");
+        expect(result).toContain("0 VERONA");
         expect(result).toContain("1000000 IBC/123");
         // Invalid and negative should be filtered or handled
         expect(typeof result).toBe("string");
@@ -459,7 +459,7 @@ describe("format-permissions.test.ts - Breaking Things", () => {
       it("should handle empty amount string", () => {
         const result = formatXionAmount("", "uxion");
         // Empty string becomes 0 when parsed
-        expect(result).toBe("0 XION");
+        expect(result).toBe("0 VERONA");
       });
 
       it("should handle empty denom", () => {
@@ -477,13 +477,13 @@ describe("format-permissions.test.ts - Breaking Things", () => {
       it("should handle decimal amount", () => {
         const result = formatXionAmount("1000.5", "uxion");
         // Number("1000.5") / 10^6 = 0.0010005, formatted
-        expect(result).toContain("XION");
+        expect(result).toContain("VERONA");
         expect(parseFloat(result)).toBeCloseTo(0.0010005, 6);
       });
 
       it("should handle scientific notation", () => {
         const result = formatXionAmount("1e6", "uxion");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle very large number", () => {
@@ -500,7 +500,7 @@ describe("format-permissions.test.ts - Breaking Things", () => {
 
       it("should handle amount with leading zeros", () => {
         const result = formatXionAmount("0001000000", "uxion");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle amount with commas", () => {
@@ -510,12 +510,12 @@ describe("format-permissions.test.ts - Breaking Things", () => {
 
       it("should handle zero", () => {
         const result = formatXionAmount("0", "uxion");
-        expect(result).toBe("0 XION");
+        expect(result).toBe("0 VERONA");
       });
 
       it("should handle very small amount", () => {
         const result = formatXionAmount("1", "uxion");
-        expect(result).toBe("0.000001 XION");
+        expect(result).toBe("0.000001 VERONA");
       });
     });
 
@@ -539,22 +539,22 @@ describe("format-permissions.test.ts - Breaking Things", () => {
     describe("Decimal Formatting Edge Cases", () => {
       it("should remove trailing zeros", () => {
         const result = formatXionAmount("1000000", "uxion");
-        expect(result).toBe("1 XION");
+        expect(result).toBe("1 VERONA");
       });
 
       it("should handle amount with precision", () => {
         const result = formatXionAmount("1234567", "uxion");
-        expect(result).toBe("1.234567 XION");
+        expect(result).toBe("1.234567 VERONA");
       });
 
       it("should handle very small amount formatting", () => {
         const result = formatXionAmount("1", "uxion");
-        expect(result).toBe("0.000001 XION");
+        expect(result).toBe("0.000001 VERONA");
       });
 
       it("should handle amount that rounds", () => {
         const result = formatXionAmount("123456789", "uxion");
-        expect(result).toBe("123.456789 XION");
+        expect(result).toBe("123.456789 VERONA");
       });
     });
   });

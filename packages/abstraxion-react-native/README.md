@@ -153,7 +153,7 @@ interface AbstraxionEmbedProps {
   connectedView?: "hidden" | "visible";
   /** Default "modal". */
   approvalView?: "modal" | "inline";
-  /** Override the default "Sign in with XION" label. */
+  /** Override the default "Sign in with Verona" label. */
   loginLabel?: ReactNode;
   /** Required only when WebView renders inline (see "When you need to pass style" above). */
   style?: ViewStyle;

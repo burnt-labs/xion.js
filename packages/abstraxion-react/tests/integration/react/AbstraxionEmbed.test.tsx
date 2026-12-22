@@ -115,6 +115,18 @@ describe("AbstraxionEmbed", () => {
     expect(button!.textContent).toBe("Test Login");
   });
 
+  it('labels the login button "Sign in with Verona" when no loginLabel is set', () => {
+    const { container } = render(
+      <AbstraxionContext.Provider value={createContextValue() as any}>
+        <AbstraxionEmbed />
+      </AbstraxionContext.Provider>,
+    );
+
+    expect(container.querySelector("button")!.textContent).toBe(
+      "Sign in with Verona",
+    );
+  });
+
   it("calls login() when the button is clicked", async () => {
     const mockLogin = vi.fn().mockResolvedValue(undefined);
     const context = createContextValue({ login: mockLogin });
