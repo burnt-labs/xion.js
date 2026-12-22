@@ -227,17 +227,17 @@ function MyPage() {
 
 `<AbstraxionEmbed>` handles all controller wiring. It accepts all standard `<div>` props (`style`, `className`, `ref`, etc.) plus lifecycle control props:
 
-| Prop                   | Type                                 | Default               | Description                                                    |
-| ---------------------- | ------------------------------------ | --------------------- | -------------------------------------------------------------- |
-| `idleView`             | `"button" \| "fullview" \| "hidden"` | `"button"`            | What to show before the user logs in                           |
-| `disconnectedView`     | same                                 | same as `idleView`    | What to show after an explicit logout                          |
-| `connectedView`        | `"hidden" \| "visible"`              | `"hidden"`            | Whether to keep the iframe visible after connecting            |
-| `approvalView`         | `"modal" \| "inline"`                | `"modal"`             | How to show the iframe when a `requireAuth` request is pending |
-| `loginLabel`           | `ReactNode`                          | `"Sign in with XION"` | Label for the login button                                     |
-| `loginButtonClassName` | `string`                             | —                     | className for the login button                                 |
-| `loginButtonStyle`     | `CSSProperties`                      | —                     | Inline style for the login button                              |
-| `modalClassName`       | `string`                             | —                     | className for the approval modal wrapper                       |
-| `modalStyle`           | `CSSProperties`                      | —                     | Override the default modal sizing (`420×600px`)                |
+| Prop                   | Type                                 | Default                 | Description                                                    |
+| ---------------------- | ------------------------------------ | ----------------------- | -------------------------------------------------------------- |
+| `idleView`             | `"button" \| "fullview" \| "hidden"` | `"button"`              | What to show before the user logs in                           |
+| `disconnectedView`     | same                                 | same as `idleView`      | What to show after an explicit logout                          |
+| `connectedView`        | `"hidden" \| "visible"`              | `"hidden"`              | Whether to keep the iframe visible after connecting            |
+| `approvalView`         | `"modal" \| "inline"`                | `"modal"`               | How to show the iframe when a `requireAuth` request is pending |
+| `loginLabel`           | `ReactNode`                          | `"Sign in with Verona"` | Label for the login button                                     |
+| `loginButtonClassName` | `string`                             | —                       | className for the login button                                 |
+| `loginButtonStyle`     | `CSSProperties`                      | —                       | Inline style for the login button                              |
+| `modalClassName`       | `string`                             | —                       | className for the approval modal wrapper                       |
+| `modalStyle`           | `CSSProperties`                      | —                       | Override the default modal sizing (`420×600px`)                |
 
 **UX improvements:**
 
