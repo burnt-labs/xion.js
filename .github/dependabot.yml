@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Released @burnt-labs packages (xion-types and the xion.js SDK) move
+  # through this entry: checked daily, one grouped pull request. `allow` keeps
+  # it to @burnt-labs packages. `target-branch` keeps these options off
+  # security updates, which still cover every npm dependency as before.
+  - package-ecosystem: "npm"
+    directory: "/"
+    target-branch: "main"
+    schedule:
+      interval: "daily"
+    allow:
+      - dependency-name: "@burnt-labs/*"
+    versioning-strategy: "increase"
+    groups:
+      burnt-labs:
+        patterns:
+          - "@burnt-labs/*"
