@@ -66,10 +66,7 @@ export type { GranteeSignerClient } from "./signing";
 export type { OfflineDirectSigner } from "@cosmjs/proto-signing";
 export { CosmWasmClient } from "@cosmjs/cosmwasm";
 export type { AccountState } from "@burnt-labs/account-management";
-export {
-  AccountStateGuards,
-  extractIndexerAuthToken,
-} from "@burnt-labs/account-management";
+export { AccountStateGuards } from "@burnt-labs/account-management";
 export { testnetChainInfo } from "@burnt-labs/constants";
 export type {
   Connector,

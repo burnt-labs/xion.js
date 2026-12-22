@@ -9,7 +9,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   AAApiAccountStrategy,
-  NumiaAccountStrategy,
+  DaoDaoAccountStrategy,
 } from "@burnt-labs/account-management";
 import {
   createAccountCreationConfigFromConfig,
@@ -330,7 +330,11 @@ describe("custom chain", () => {
   it("keeps indexer-only discovery when no AA API or contract is set", () => {
     const config = normalizeAbstraxionConfig(
       custom({
-        indexer: { type: "numia", url: "https://indexer.example.com" },
+        indexer: {
+          type: "daodao",
+          url: "https://indexer.example.com",
+          chainId: "xion-testnet-2",
+        },
       }),
     );
     const signerAuth = config.authentication as SignerAuthentication;
@@ -338,7 +342,7 @@ describe("custom chain", () => {
     const strategy = createAccountStrategyFromConfig(config, signerAuth);
     const strategies = (strategy as any).strategies as unknown[];
 
-    expect(strategies[0]).toBeInstanceOf(NumiaAccountStrategy);
+    expect(strategies[0]).toBeInstanceOf(DaoDaoAccountStrategy);
     expect(strategies.some((s) => s instanceof AAApiAccountStrategy)).toBe(
       false,
     );

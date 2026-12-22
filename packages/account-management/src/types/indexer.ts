@@ -31,23 +31,12 @@ export type DaoDaoIndexerConfig = {
 };
 
 /**
- * @deprecated Numia is being retired. Use `{ type: "daodao", url, chainId }`.
- * Also selected when `type` is omitted.
- */
-export type NumiaIndexerConfig = {
-  type?: "numia";
-  url: string;
-  authToken?: string;
-};
-
-/**
  * User-facing indexer configuration
  * Used by developers when configuring account discovery
  * For Subquery, codeId is derived from smartAccountContract, not provided by user
  */
 export type UserIndexerConfig =
   | DaoDaoIndexerConfig
-  | NumiaIndexerConfig
   | { type: "subquery"; url: string };
 
 /**
@@ -57,5 +46,4 @@ export type UserIndexerConfig =
  */
 export type AccountIndexerConfig =
   | DaoDaoIndexerConfig
-  | NumiaIndexerConfig
   | { type: "subquery"; url: string; codeId: number };

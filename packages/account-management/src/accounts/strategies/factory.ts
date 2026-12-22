@@ -4,7 +4,6 @@
  */
 
 import { DaoDaoAccountStrategy } from "./account-daodao-strategy";
-import { NumiaAccountStrategy } from "./account-numia-strategy";
 import { SubqueryAccountStrategy } from "./account-subquery-strategy";
 import { RpcAccountStrategy } from "./account-rpc-strategy";
 import { AAApiAccountStrategy } from "./account-aa-api-strategy";
@@ -23,9 +22,6 @@ export interface CreateCompositeAccountStrategyConfig {
    *
    * For DaoDao: { type: 'daodao', url: string, chainId: string, timeout?: number }
    * For Subquery: { type: 'subquery', url: string, codeId: number }
-   * For Numia (deprecated): { type: 'numia', url: string, authToken?: string }
-   *
-   * If type is not specified, defaults to Numia for backward compatibility
    */
   indexer?: AccountIndexerConfig;
 
@@ -53,13 +49,13 @@ export interface CreateCompositeAccountStrategyConfig {
  *
  * With `aaApi.version === "v2"` the composite contains only the AA API v2
  * strategy (see `aaApi`). Otherwise it builds the fallback chain:
- * 1. Indexer strategy (DaoDao, Subquery or deprecated Numia, if configured) - Fast indexer queries
+ * 1. Indexer strategy (DaoDao or Subquery, if configured) - Fast indexer queries
  * 2. AA-API strategy (if configured) - Canonical account state fallback
  * 3. RpcAccountStrategy (if RPC config provided) - Reliable on-chain queries
  * 4. EmptyAccountStrategy - Returns empty for new accounts. Omitted when the
  *    indexer is DaoDao, so a DaoDao failure with no other source succeeding
  *    throws (and `connectAccount` refuses to create) instead of reading as
- *    "no account". Subquery and Numia keep the empty fallback.
+ *    "no account". Subquery keeps the empty fallback.
  *
  * Recommended fallback chain for production:
  * - DaoDao (fast, comprehensive)
@@ -84,8 +80,7 @@ export function createCompositeAccountStrategy(
 
   // Add indexer strategy if configured (fast)
   if (config.indexer) {
-    const indexerType =
-      "type" in config.indexer ? config.indexer.type : "numia";
+    const indexerType = (config.indexer as { type?: unknown }).type;
 
     if (indexerType === "daodao") {
       failClosed = true;
@@ -108,14 +103,8 @@ export function createCompositeAccountStrategy(
         new SubqueryAccountStrategy(subqueryConfig.url, subqueryConfig.codeId),
       );
     } else {
-      // Numia indexer (deprecated; still the default when type is omitted)
-      const numiaConfig = config.indexer as {
-        type?: "numia";
-        url: string;
-        authToken?: string;
-      };
-      strategies.push(
-        new NumiaAccountStrategy(numiaConfig.url, numiaConfig.authToken),
+      throw new Error(
+        `Unsupported indexer type ${JSON.stringify(indexerType)}: set indexer.type to "daodao" or "subquery".`,
       );
     }
   }

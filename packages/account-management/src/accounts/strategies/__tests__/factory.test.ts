@@ -6,7 +6,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createCompositeAccountStrategy } from "../factory";
 import { CompositeAccountStrategy } from "../account-composite-strategy";
 import { DaoDaoAccountStrategy } from "../account-daodao-strategy";
-import { NumiaAccountStrategy } from "../account-numia-strategy";
 import { SubqueryAccountStrategy } from "../account-subquery-strategy";
 import { RpcAccountStrategy } from "../account-rpc-strategy";
 import { AAApiAccountStrategy } from "../account-aa-api-strategy";
@@ -75,21 +74,6 @@ describe("createCompositeAccountStrategy", () => {
       expect((strategies[0] as any).timeoutMs).toBe(5000);
     });
 
-    it("should include NumiaAccountStrategy when Numia indexer configured", () => {
-      const strategy = createCompositeAccountStrategy({
-        indexer: {
-          type: "numia",
-          url: "https://indexer.example.com",
-        },
-      });
-
-      const strategies = (strategy as any).strategies;
-      expect(strategies[0]).toBeInstanceOf(NumiaAccountStrategy);
-      expect(strategies[strategies.length - 1]).toBeInstanceOf(
-        EmptyAccountStrategy,
-      );
-    });
-
     it("should include SubqueryAccountStrategy when Subquery indexer configured", () => {
       const strategy = createCompositeAccountStrategy({
         indexer: {
@@ -103,15 +87,14 @@ describe("createCompositeAccountStrategy", () => {
       expect(strategies[0]).toBeInstanceOf(SubqueryAccountStrategy);
     });
 
-    it("should default to Numia when type not specified", () => {
-      const strategy = createCompositeAccountStrategy({
-        indexer: {
-          url: "https://indexer.example.com",
-        } as any,
-      });
-
-      const strategies = (strategy as any).strategies;
-      expect(strategies[0]).toBeInstanceOf(NumiaAccountStrategy);
+    it("should reject an indexer config without a type", () => {
+      expect(() =>
+        createCompositeAccountStrategy({
+          indexer: {
+            url: "https://indexer.example.com",
+          } as any,
+        }),
+      ).toThrow(/set indexer.type to "daodao" or "subquery"/);
     });
 
     it("should include RpcAccountStrategy when RPC config provided", () => {
@@ -134,8 +117,9 @@ describe("createCompositeAccountStrategy", () => {
     it("should create full fallback chain: Indexer -> RPC -> Empty", () => {
       const strategy = createCompositeAccountStrategy({
         indexer: {
-          type: "numia",
+          type: "subquery",
           url: "https://indexer.example.com",
+          codeId: 1,
         },
         rpc: {
           rpcUrl: "https://rpc.example.com",
@@ -149,23 +133,9 @@ describe("createCompositeAccountStrategy", () => {
 
       const strategies = (strategy as any).strategies;
       expect(strategies).toHaveLength(3);
-      expect(strategies[0]).toBeInstanceOf(NumiaAccountStrategy);
+      expect(strategies[0]).toBeInstanceOf(SubqueryAccountStrategy);
       expect(strategies[1]).toBeInstanceOf(RpcAccountStrategy);
       expect(strategies[2]).toBeInstanceOf(EmptyAccountStrategy);
-    });
-
-    it("should pass auth token to NumiaAccountStrategy", () => {
-      const strategy = createCompositeAccountStrategy({
-        indexer: {
-          type: "numia",
-          url: "https://indexer.example.com",
-          authToken: "test-token",
-        },
-      });
-
-      const strategies = (strategy as any).strategies;
-      const numiaStrategy = strategies[0] as NumiaAccountStrategy;
-      expect((numiaStrategy as any).authToken).toBe("test-token");
     });
 
     it("should pass codeId to SubqueryAccountStrategy", () => {
@@ -238,8 +208,9 @@ describe("createCompositeAccountStrategy", () => {
     it("should create fallback chain: Indexer -> AA-API -> Empty", () => {
       const strategy = createCompositeAccountStrategy({
         indexer: {
-          type: "numia",
+          type: "subquery",
           url: "https://indexer.example.com",
+          codeId: 1,
         },
         aaApi: {
           baseURL: "https://aa-api.example.com",
@@ -248,7 +219,7 @@ describe("createCompositeAccountStrategy", () => {
 
       const strategies = (strategy as any).strategies;
       expect(strategies).toHaveLength(3);
-      expect(strategies[0]).toBeInstanceOf(NumiaAccountStrategy);
+      expect(strategies[0]).toBeInstanceOf(SubqueryAccountStrategy);
       expect(strategies[1]).toBeInstanceOf(AAApiAccountStrategy);
       expect(strategies[2]).toBeInstanceOf(EmptyAccountStrategy);
     });
@@ -278,8 +249,9 @@ describe("createCompositeAccountStrategy", () => {
     it("should create full fallback chain: Indexer -> AA-API -> RPC -> Empty", () => {
       const strategy = createCompositeAccountStrategy({
         indexer: {
-          type: "numia",
+          type: "subquery",
           url: "https://indexer.example.com",
+          codeId: 1,
         },
         aaApi: {
           baseURL: "https://aa-api.example.com",
@@ -297,7 +269,7 @@ describe("createCompositeAccountStrategy", () => {
 
       const strategies = (strategy as any).strategies;
       expect(strategies).toHaveLength(4);
-      expect(strategies[0]).toBeInstanceOf(NumiaAccountStrategy);
+      expect(strategies[0]).toBeInstanceOf(SubqueryAccountStrategy);
       expect(strategies[1]).toBeInstanceOf(AAApiAccountStrategy);
       expect(strategies[2]).toBeInstanceOf(RpcAccountStrategy);
       expect(strategies[3]).toBeInstanceOf(EmptyAccountStrategy);
@@ -306,7 +278,13 @@ describe("createCompositeAccountStrategy", () => {
     it("should always include EmptyAccountStrategy as last fallback", () => {
       const configs = [
         {},
-        { indexer: { type: "numia" as const, url: "https://test.com" } },
+        {
+          indexer: {
+            type: "subquery" as const,
+            url: "https://test.com",
+            codeId: 1,
+          },
+        },
         { aaApi: { baseURL: "https://aa-api.example.com" } },
         {
           rpc: {
@@ -319,7 +297,11 @@ describe("createCompositeAccountStrategy", () => {
           },
         },
         {
-          indexer: { type: "numia" as const, url: "https://test.com" },
+          indexer: {
+            type: "subquery" as const,
+            url: "https://test.com",
+            codeId: 1,
+          },
           rpc: {
             rpcUrl: "https://rpc.com",
             aaApiUrl: "https://aa-api.example.com",
@@ -330,7 +312,11 @@ describe("createCompositeAccountStrategy", () => {
           },
         },
         {
-          indexer: { type: "numia" as const, url: "https://test.com" },
+          indexer: {
+            type: "subquery" as const,
+            url: "https://test.com",
+            codeId: 1,
+          },
           aaApi: { baseURL: "https://aa-api.example.com" },
           rpc: {
             rpcUrl: "https://rpc.com",
@@ -440,7 +426,11 @@ describe("createCompositeAccountStrategy", () => {
     it("never adds indexer, RPC or empty fallbacks next to v2", () => {
       const strategy = createCompositeAccountStrategy({
         aaApi: v2,
-        indexer: { type: "numia", url: "https://indexer.example.com" },
+        indexer: {
+          type: "subquery",
+          url: "https://indexer.example.com",
+          codeId: 1,
+        },
         rpc: {
           rpcUrl: "https://rpc.example.com",
           aaApiUrl: "https://aa-api.example.com",
@@ -454,7 +444,6 @@ describe("createCompositeAccountStrategy", () => {
       for (const forbidden of [
         EmptyAccountStrategy,
         RpcAccountStrategy,
-        NumiaAccountStrategy,
         SubqueryAccountStrategy,
       ]) {
         expect(strategies.some((s: unknown) => s instanceof forbidden)).toBe(
