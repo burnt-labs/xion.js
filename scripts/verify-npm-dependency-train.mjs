@@ -19,6 +19,9 @@
  *     each local package.json must exist on npm, and a package that has
  *     never been published at all is a failure rather than a note.
  *     Catches "release ran but one package silently failed to publish".
+ *     npm can take a minute or two to serve a version it has accepted, so
+ *     this mode re-reads the registry for up to PUBLISH_WAIT_MS before it
+ *     reports a version as missing.
  *
  * Check 1 reads immutable npm history, so a partial publish that is still
  * live makes it fail for reasons no individual PR can fix. It is therefore a
@@ -40,6 +43,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REGISTRY = "https://registry.npmjs.org";
 const REGISTRY_TIMEOUT_MS = 10_000;
+const PUBLISH_WAIT_MS = 5 * 60_000;
+const PUBLISH_POLL_MS = 15_000;
 const SCOPE = "@burnt-labs/";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -165,13 +170,16 @@ const packumentCache = new Map();
 
 async function fetchPackument(
   name,
-  { fetchImpl = fetch, timeoutMs = REGISTRY_TIMEOUT_MS } = {},
+  { fetchImpl = fetch, timeoutMs = REGISTRY_TIMEOUT_MS, fresh = false } = {},
 ) {
-  if (packumentCache.has(name)) return packumentCache.get(name);
+  if (!fresh && packumentCache.has(name)) return packumentCache.get(name);
   let res;
   try {
     res = await fetchImpl(`${REGISTRY}/${name.replace("/", "%2F")}`, {
-      headers: { accept: "application/json" },
+      headers: {
+        accept: "application/json",
+        ...(fresh ? { "cache-control": "no-cache" } : {}),
+      },
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
@@ -195,6 +203,48 @@ async function fetchPackument(
   return doc;
 }
 
+/**
+ * Re-read the registry until every package's local version is there, or until
+ * `waitMs` has passed.
+ *
+ * npm accepts a publish before it serves the new version: on 2026-10-23 the
+ * versions appeared 30 to 100 seconds after this check had read the registry
+ * once and failed a release that had worked. The last document read for each
+ * package stays in the packument cache, so the checks that follow judge what
+ * this saw. A failed read counts as "not there yet".
+ *
+ * @returns the packages whose version never appeared
+ */
+async function waitForLocalVersions(
+  packages,
+  {
+    fetchImpl = fetch,
+    waitMs = PUBLISH_WAIT_MS,
+    pollMs = PUBLISH_POLL_MS,
+    now = Date.now,
+    sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  } = {},
+) {
+  const deadline = now() + waitMs;
+  let missing = packages;
+  for (;;) {
+    const stillMissing = [];
+    for (const pkg of missing) {
+      const doc = await fetchPackument(pkg.name, {
+        fetchImpl,
+        fresh: true,
+      }).catch(() => null);
+      if (!doc?.versions?.[pkg.version]) stillMissing.push(pkg);
+    }
+    missing = stillMissing;
+    if (missing.length === 0 || now() + pollMs > deadline) return missing;
+    console.log(
+      `  waiting for npm to serve ${missing.map((p) => `${p.name}@${p.version}`).join(", ")}`,
+    );
+    await sleep(pollMs);
+  }
+}
+
 /* ------------------------------- main ---------------------------------- */
 
 function loadWorkspacePackages() {
@@ -214,6 +264,8 @@ async function main() {
   console.log(
     `Checking npm dependency train for ${workspacePkgs.length} public packages…\n`,
   );
+
+  if (requireLocalPublished) await waitForLocalVersions(workspacePkgs);
 
   for (const local of workspacePkgs) {
     const doc = await fetchPackument(local.name);
@@ -325,4 +377,10 @@ if (
   });
 }
 
-export { cmpSemver, fetchPackument, inRange, rangeSatisfiable };
+export {
+  cmpSemver,
+  fetchPackument,
+  inRange,
+  rangeSatisfiable,
+  waitForLocalVersions,
+};
