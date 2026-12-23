@@ -8,9 +8,10 @@
 import { IndexerStrategy, SmartAccountWithCodeId } from "../../types/indexer";
 import { isMatchingAuthenticator } from "../discovery";
 import { toJwtIdentity } from "../jwtIdentity";
-import { fromBech32, fromHex, toBase64, toBech32 } from "@cosmjs/encoding";
+import { fromHex, toBase64, toBech32 } from "@cosmjs/encoding";
 import {
   AUTHENTICATOR_TYPE,
+  fromBech32,
   normalizeEthereumAddress,
   normalizeSecp256k1PublicKey,
   type AuthenticatorType,

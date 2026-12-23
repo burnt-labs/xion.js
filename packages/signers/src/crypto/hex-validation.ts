@@ -8,8 +8,30 @@
  * @packageDocumentation
  */
 
-import { fromHex, toHex } from "@cosmjs/encoding";
-import { fromBech32, toBech32, normalizeBech32 } from "@cosmjs/encoding";
+import {
+  fromBech32 as decodeBech32,
+  fromHex,
+  toBech32,
+  toHex,
+} from "@cosmjs/encoding";
+
+/**
+ * CosmJS 0.39 defaults to Infinity, which newer @scure/base versions reject.
+ * Use the largest safe integer for an unbounded decode. Explicit finite limits
+ * still apply, and CosmJS still validates the prefix, payload and checksum.
+ */
+export function fromBech32(address: string, limit = Infinity) {
+  return decodeBech32(
+    address,
+    limit === Infinity ? Number.MAX_SAFE_INTEGER : limit,
+  );
+}
+
+/** Use the same decoder for normalization as for account discovery. */
+export function normalizeBech32(address: string): string {
+  const { prefix, data } = fromBech32(address);
+  return toBech32(prefix, data);
+}
 
 /**
  * Hex validation pattern - matches only valid hex characters (0-9, a-f, A-F)
@@ -281,4 +303,4 @@ export function ensureHexPrefix(hexString: string): string {
  * Re-export CosmJS utilities for convenience
  * Use these directly when you don't need additional validation
  */
-export { fromHex, toHex, fromBech32, toBech32, normalizeBech32 };
+export { fromHex, toHex, toBech32 };

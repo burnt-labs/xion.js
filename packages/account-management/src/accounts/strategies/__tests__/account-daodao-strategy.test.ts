@@ -4,8 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { DaoDaoAccountStrategy } from "../account-daodao-strategy";
-import { AUTHENTICATOR_TYPE } from "@burnt-labs/signers";
-import { fromBech32, toBech32 } from "@cosmjs/encoding";
+import { AUTHENTICATOR_TYPE, fromBech32, toBech32 } from "@burnt-labs/signers";
 
 global.fetch = vi.fn();
 
