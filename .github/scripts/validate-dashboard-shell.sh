@@ -103,8 +103,10 @@ esac
 
 if [ "$BODY_USABLE" = "true" ]; then
   MARKER_MISSING=0
-  for marker in '<title>Abstraxion' 'id="root"' '/assets/'; do
-    if ! grep -qF "$marker" "$BODY"; then
+  # Testnet's title is "Verona"; mainnet keeps "Abstraxion Settings" until
+  # dashboard v18.2.8 is live there. Drop Abstraxion after that release.
+  for marker in '<title>(Verona|Abstraxion)' 'id="root"' '/assets/'; do
+    if ! grep -qE "$marker" "$BODY"; then
       MARKER_MISSING=1
       if [ "$BLOCKING" = "true" ]; then
         echo "::error::Dashboard HTML missing expected marker: $marker"
