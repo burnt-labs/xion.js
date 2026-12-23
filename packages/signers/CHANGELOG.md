@@ -1,5 +1,12 @@
 # @burnt-labs/signers
 
+## 1.0.0-alpha.15
+
+### Patch Changes
+
+- Updated dependencies [[`a31abea`](https://github.com/burnt-labs/xion.js/commit/a31abead333ff0c5fb56035880430ca91fd695fa)]:
+  - @burnt-labs/constants@0.1.0-alpha.27
+
 ## 1.0.0-alpha.14
 
 ### Minor Changes
