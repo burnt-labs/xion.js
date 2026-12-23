@@ -63,8 +63,8 @@ describe("discovery.ts - queryTreasuryContractWithPermissions", () => {
     vi.mocked(generatePermissionDescriptions).mockReturnValue([
       {
         type: "SendAuthorization",
-        description: "Send up to 1 XION",
-        details: { spendLimit: "1 XION" },
+        description: "Send up to 1 VERONA",
+        details: { spendLimit: "1 VERONA" },
       },
     ] as PermissionDescription[]);
   });

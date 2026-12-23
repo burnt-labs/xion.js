@@ -50,7 +50,7 @@ export interface AbstraxionEmbedProps extends HTMLAttributes<HTMLDivElement> {
    */
   approvalView?: "modal" | "inline";
 
-  /** Label for the login button (when view is `"button"`). @default "Sign in with XION" */
+  /** Label for the login button (when view is `"button"`). @default "Sign in with Verona" */
   loginLabel?: ReactNode;
   /** className applied to the login button. */
   loginButtonClassName?: string;
@@ -150,7 +150,7 @@ const defaultModalStyle: CSSProperties = {
  *   connectedView="hidden"
  *   approvalView="modal"
  *   style={{ width: 420, height: 600 }}
- *   loginLabel="Sign in with XION"
+ *   loginLabel="Sign in with Verona"
  * />
  * ```
  *
@@ -164,7 +164,7 @@ export const AbstraxionEmbed = forwardRef<HTMLDivElement, AbstraxionEmbedProps>(
       disconnectedView: disconnectedViewProp,
       connectedView = "hidden",
       approvalView = "modal",
-      loginLabel = "Sign in with XION",
+      loginLabel = "Sign in with Verona",
       loginButtonClassName,
       loginButtonStyle,
       modalClassName,

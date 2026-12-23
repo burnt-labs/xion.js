@@ -72,7 +72,7 @@ export const AbstraxionEmbed = forwardRef<
     disconnectedView,
     connectedView = "hidden",
     approvalView = "modal",
-    loginLabel = "Sign in with XION",
+    loginLabel = "Sign in with Verona",
     style,
   },
   forwardedRef,

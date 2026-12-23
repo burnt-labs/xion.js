@@ -27,7 +27,7 @@ export const DENOM_DECIMALS = {
 } as const;
 
 export const DENOM_DISPLAY_MAP = {
-  xion: "XION",
+  xion: "VERONA",
   usdc: "USDC",
 } as const;
 
@@ -44,7 +44,7 @@ export const parseCoinString = parseCoinStringCore;
 export const formatCoinArray = formatCoinArrayCore;
 
 /**
- * Formats a coin string (e.g. "1000000uxion") into a human readable format (e.g. "1 XION")
+ * Formats a coin string (e.g. "1000000uxion") into a human readable format (e.g. "1 VERONA")
  * Can handle multiple coins separated by commas
  * @param coinStr The coin string to format
  * @param usdcDenom Optional USDC denom to use for formatting (network-specific)
@@ -90,7 +90,7 @@ export function formatCoins(coinStr: string, usdcDenom?: string): string {
 }
 
 /**
- * Formats a XION amount with its denom
+ * Formats a uxion amount with its denom
  */
 export function formatXionAmount(amount: string, denom: string): string {
   if (denom === "uxion") {
@@ -108,7 +108,7 @@ export function formatXionAmount(amount: string, denom: string): string {
     const value = numAmount / Math.pow(10, 6);
     // Format with 6 decimal places and remove trailing zeros
     const formattedValue = value.toFixed(6).replace(/\.?0+$/, "");
-    return `${formattedValue} XION`;
+    return `${formattedValue} VERONA`;
   }
   return `${amount} ${denom}`;
 }

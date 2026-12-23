@@ -38,7 +38,7 @@ export interface ChainInfo {
 }
 
 export const xionCoin: Coin = {
-  coinDenom: "XION",
+  coinDenom: "VERONA",
   coinMinimalDenom: "uxion",
   coinDecimals: 6,
   gasPriceStep: {
@@ -58,7 +58,7 @@ const commonInfo: ChainInfo = {
   rpc: "undefined",
   rest: "undefined",
   chainId: "base",
-  chainName: "XION Testnet",
+  chainName: "Verona Testnet",
   bip44: {
     coinType: 118,
   },
@@ -81,7 +81,7 @@ export const mainnetChainInfo: ChainInfo = {
   rpc: "https://rpc.xion-mainnet-1.burnt.com:443",
   rest: "https://api.xion-mainnet-1.burnt.com:443",
   chainId: "xion-mainnet-1",
-  chainName: "XION Mainnet",
+  chainName: "Verona Mainnet",
 };
 
 export const testnetChainInfo: ChainInfo = {
@@ -89,7 +89,7 @@ export const testnetChainInfo: ChainInfo = {
   rpc: "https://rpc.xion-testnet-2.burnt.com:443",
   rest: "https://api.xion-testnet-2.burnt.com:443",
   chainId: "xion-testnet-2",
-  chainName: "XION Testnet",
+  chainName: "Verona Testnet",
 };
 
 export const testChainInfo: ChainInfo = {
@@ -97,7 +97,7 @@ export const testChainInfo: ChainInfo = {
   rpc: "http://localhost:26657",
   rest: "http://localhost:26656",
   chainId: "xion-local-testnet-1",
-  chainName: "XION Testnet Local",
+  chainName: "Verona Testnet Local",
 };
 
 /**
@@ -120,7 +120,7 @@ export function isXionNetwork(value: unknown): value is XionNetwork {
 export function getChainIdForNetwork(network: XionNetwork): string {
   if (!isXionNetwork(network)) {
     throw new Error(
-      `Unknown XION network "${String(network)}". Expected "mainnet" or "testnet".`,
+      `Unknown Verona network "${String(network)}". Expected "mainnet" or "testnet".`,
     );
   }
   return NETWORK_CHAIN_IDS[network];

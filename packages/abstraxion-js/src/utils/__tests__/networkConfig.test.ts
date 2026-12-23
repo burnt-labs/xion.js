@@ -17,6 +17,7 @@ import {
   createGrantConfigFromConfig,
   normalizeAbstraxionConfig,
 } from "../normalizeAbstraxionConfig";
+import { getChainInfo } from "@burnt-labs/constants";
 import { SignerController } from "../../controllers/SignerController";
 import type {
   AbstraxionConfig,
@@ -169,6 +170,25 @@ describe.each(NETWORKS)("network: %s only", (network, expected) => {
   });
 });
 
+describe("names a wallet shows", () => {
+  it.each([
+    ["xion-mainnet-1", "Verona Mainnet"],
+    ["xion-testnet-2", "Verona Testnet"],
+  ])("%s is %s with the VERONA ticker", (chainId, chainName) => {
+    const info = getChainInfo(chainId)!;
+
+    expect(info.chainName).toBe(chainName);
+    for (const coin of [
+      info.stakeCurrency,
+      ...info.currencies,
+      ...info.feeCurrencies,
+    ]) {
+      expect(coin.coinDenom).toBe("VERONA");
+      expect(coin.coinMinimalDenom).toBe("uxion");
+    }
+  });
+});
+
 describe("network validation", () => {
   it("rejects a chainId that conflicts with the network", () => {
     expect(() =>
@@ -183,7 +203,7 @@ describe("network validation", () => {
       normalizeAbstraxionConfig(
         minimalSignerConfig("devnet" as unknown as XionNetwork),
       ),
-    ).toThrow(/Unknown XION network "devnet"/);
+    ).toThrow(/Unknown Verona network "devnet"/);
   });
 
   it("requires a network or chainId in the browser", () => {
