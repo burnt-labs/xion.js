@@ -1,5 +1,12 @@
 # @burnt-labs/abstraxion-react
 
+## 1.0.0-alpha.88
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @burnt-labs/abstraxion-js@1.0.0-alpha.9
+
 ## 1.0.0-alpha.87
 
 ### Minor Changes

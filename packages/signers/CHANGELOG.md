@@ -1,5 +1,11 @@
 # @burnt-labs/signers
 
+## 1.0.0-alpha.16
+
+### Patch Changes
+
+- [#438](https://github.com/burnt-labs/xion.js/pull/438) [`c53123d`](https://github.com/burnt-labs/xion.js/commit/c53123d8ea72e0ef0a1114d28dec1145278d3fad) Thanks [@2xburnt](https://github.com/2xburnt)! - Fix valid XION account addresses being rejected by DAO DAO discovery and AA API lookups in fresh npm installs with @scure/base 2.5.1. Preserve checksum, prefix, contract length and canonical address checks.
+
 ## 1.0.0-alpha.15
 
 ### Patch Changes
