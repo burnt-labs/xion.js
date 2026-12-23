@@ -106,14 +106,15 @@ Node versions:
 
 - **Locally:** use a Node version that satisfies `engines.node` in the root `package.json`. That field copies Changesets CLI v3's Node engine range, and `pnpm install` warns on any Node outside it.
 - **CI:** this repo's CI workflows set `node-version: lts/*`.
-- **Releases:** `release.yml` sets no Node version itself; the shared [`npm-changesets.yml`](https://github.com/burnt-labs/github-workflows/blob/v1.11.1/.github/workflows/npm-changesets.yml) workflow it calls sets `lts/*`.
+- **Releases:** GitHub Actions uses Node 24, npm 12 and the pinned pnpm version. The publish job runs on GitHub-hosted Linux for npm provenance.
 
 pnpm: use the version in the root `package.json` `packageManager` field (Corepack picks it up). Releases need pnpm 10.19 or later, because older versions pass `--no-git-checks` on to npm, and npm 12 refuses flags it doesn't know.
 
 ```bash
 pnpm changeset          # Create a changeset
 pnpm version:packages   # Version packages
-pnpm publish:packages   # Publish to npm
 ```
+
+Open the version changes as a signed pull request against the latest `main`. Merging it lets `release.yml` publish via OIDC and check all seven packages on npm. Pending changesets pause publication until the next version PR. If a publish fails, check npm and the job log before retrying the Release workflow on `main`.
 
 Built with [Turborepo](https://turbo.build/repo), [TypeScript](https://www.typescriptlang.org/), and [Tailwind CSS](https://tailwindcss.com/).

@@ -29,8 +29,7 @@ can preserve the consumer's behavior; there is no permanent bespoke exemption.
   `ubicloud-standard-2`.
 - Existing integration jobs retain their four `ubicloud-standard-8` runners
   and one `ubicloud-standard-2` gate.
-- `release.yml` originally retained `ubuntu-latest`. It now calls the shared
-  Changesets flow, which publishes on Ubicloud; see below.
+- `release.yml` retains one GitHub-hosted publication job for provenance.
 
 The [official Ubicloud runner table](https://www.ubicloud.com/docs/github-actions-integration/runner-types)
 lists these x64 Ubuntu labels. No architecture, runtime, cache key, lockfile,
@@ -38,43 +37,13 @@ package-manager pin, action version, trigger, permission, secret, environment,
 artifact name/path/retention, job dependency, or advisory/blocking rule changes.
 The only workflow edits are runner scalars and explanatory headers.
 
-## npm publishing: now on the shared Changesets flow
+## npm publishing with provenance
 
-This section originally kept `release.yml` bespoke and on GitHub-hosted
-`ubuntu-latest` for two reasons. Both are resolved:
+The public packages require GitHub-hosted publishing. In [run 51225993229](https://github.com/burnt-labs/xion.js/actions/runs/51225993229/job/158229030556), npm rejected the provenance bundle from Ubicloud. Keep the filename `release.yml`, the trusted publisher configured on npm, and use `github-amd64` in the `github-linux` runner group for this job. The shared quality workflow still gates publication on Ubicloud.
 
-- **Runner.** npm OIDC trusted publishing was believed to exclude Ubicloud.
-  It does not: `@burnt-labs/provider-registry-types` (provider-devtool, via the
-  shared Changesets flow) and `@burnt-labs/expo-satya-attest` (tls-app-attest
-  #213, snapshot `3.13.2-snapshot.169.1.sha-7821d6e`) both publish via OIDC
-  from `ubicloud-standard-4`, with no npm token.
-- **Post-publish verification.** github-workflows
-  [v1.10.0](https://github.com/burnt-labs/github-workflows/releases/tag/v1.10.0)
-  adds `post-publish-command`, which runs after any publish attempt, a failed
-  one included, and fails the job on its own exit status. That matches the
-  former `if: always() && (failure || published)` dependency-train step.
+A maintainer or bot runs `pnpm version:packages` and opens a signed pull request. GitHub Actions cannot open version PRs under the organization policy. The release job skips pending changesets and checks the head of `main` again after building. If a push supersedes a release, check the newer run and the published versions before closing the release task. After a partial publish, rerun Release on the current versioned `main` to publish missing versions. Check the dependency report, dist-tags and GitHub tags.
 
-`release.yml` is now a thin caller of `npm-changesets.yml`, pinned to v1.11.1
-(the first release that passes changesets/action v2's input names; DO-620).
-It keeps the `release.yml` filename (the packages' npm trusted publisher),
-`id-token: write`, `pnpm version:packages`, `pnpm publish:packages`, the version
-pull request title and commit message, version commits pushed through the
-GitHub API, which GitHub signs (`push-with-git-cli: false`, set by the shared
-flow), and the dependency-train check as `post-publish-command`.
-The shared flow runs the gates in `.github/quality-policy.jsonc` before it
-versions or publishes, and requests provenance only for a public repository,
-which this one is.
-
-Behaviour that changed:
-
-- The quality gates (lint, format, type-check, unit tests, core coverage) now
-  block a release; previously only the build did.
-- Runs are serialized per repository without cancellation. The old caller
-  cancelled in-progress runs, which could interrupt a publish before tagging.
-- A run whose commit is no longer the head of `main` stands down in favour of
-  the newer run.
-- npm 12 is pinned for the publish, and `changesets/action` moves from v1 to
-  v2.1.2.
+Return to the shared Changesets workflow when a released version supports GitHub-hosted provenance and externally prepared version PRs. Preserve OIDC, non-cancelling serialization, signed API write-back, and verification after both successful and failed publishes.
 
 ## Shared quality: consumer prerequisites, not unsupported Node
 
@@ -150,7 +119,7 @@ to `c7814463307c0e3d8025dca0e028cb3361e26c8e`, with the commands in
 
 ## Retained bespoke workflow map
 
-Every workflow except the shared `quality.yml` and `release.yml` callers carries a
+Every workflow except the shared `quality.yml` caller carries a
 sanctioned-bespoke header and links back here. These are the remaining concrete
 differences, not claims of complete adoption:
 
