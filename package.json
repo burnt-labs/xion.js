@@ -28,7 +28,7 @@
     "generate:daodao-indexer-types": "pnpm --filter @burnt-labs/signers generate:daodao-indexer-types",
     "generate:daodao-indexer-types:local": "pnpm --filter @burnt-labs/signers generate:daodao-indexer-types:local"
   },
-  "packageManager": "pnpm@8.9.0",
+  "packageManager": "pnpm@10.34.10",
   "engines": {
     "node": "^22.11 || ^24 || >=26"
   },

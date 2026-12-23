@@ -108,6 +108,8 @@ Node versions:
 - **CI:** this repo's CI workflows set `node-version: lts/*`.
 - **Releases:** `release.yml` sets no Node version itself; the shared [`npm-changesets.yml`](https://github.com/burnt-labs/github-workflows/blob/v1.11.1/.github/workflows/npm-changesets.yml) workflow it calls sets `lts/*`.
 
+pnpm: use the version in the root `package.json` `packageManager` field (Corepack picks it up). Releases need pnpm 10.19 or later, because older versions pass `--no-git-checks` on to npm, and npm 12 refuses flags it doesn't know.
+
 ```bash
 pnpm changeset          # Create a changeset
 pnpm version:packages   # Version packages
