@@ -20,6 +20,7 @@ import {
   cmpSemver,
   fetchPackument,
   rangeSatisfiable,
+  waitForLocalVersions,
 } from "../verify-npm-dependency-train.mjs";
 
 /** `rangeSatisfiable(...).ok` — the only bit most cases care about. */
@@ -140,4 +141,62 @@ test("registry timeouts fail with package-specific context", async () => {
     }),
     /registry request timed out after 25ms for @burnt-labs\/timeout-test/,
   );
+});
+
+/** A registry whose answers change per read, on a clock that only sleeps move. */
+function fakeRegistry(reads) {
+  let clock = 0;
+  const seen = {};
+  return {
+    seen,
+    options: {
+      waitMs: 60,
+      pollMs: 15,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+      fetchImpl: async (url) => {
+        const name = decodeURIComponent(new URL(url).pathname.slice(1));
+        const n = (seen[name] = (seen[name] ?? 0) + 1);
+        const answer = reads[name][Math.min(n, reads[name].length) - 1];
+        if (answer instanceof Error) throw answer;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            versions: Object.fromEntries(answer.map((v) => [v, {}])),
+          }),
+        };
+      },
+    },
+  };
+}
+
+test("a version npm serves late is waited for, not reported missing", async () => {
+  const slow = { name: "@burnt-labs/wait-slow", version: "1.0.0-alpha.2" };
+  const ready = { name: "@burnt-labs/wait-ready", version: "1.0.0-alpha.5" };
+  const { seen, options } = fakeRegistry({
+    [slow.name]: [
+      ["1.0.0-alpha.1"],
+      new Error("socket hang up"),
+      ["1.0.0-alpha.1", "1.0.0-alpha.2"],
+    ],
+    [ready.name]: [["1.0.0-alpha.5"]],
+  });
+
+  assert.deepEqual(await waitForLocalVersions([slow, ready], options), []);
+  assert.equal(seen[slow.name], 3);
+  assert.equal(seen[ready.name], 1, "a package already there is read once");
+  // The checks after the wait must see the version it waited for.
+  const doc = await fetchPackument(slow.name);
+  assert.ok(doc.versions["1.0.0-alpha.2"]);
+});
+
+test("a version that never appears is reported once the wait runs out", async () => {
+  const lost = { name: "@burnt-labs/wait-lost", version: "1.0.0-alpha.2" };
+  const { seen, options } = fakeRegistry({ [lost.name]: [["1.0.0-alpha.1"]] });
+
+  assert.deepEqual(await waitForLocalVersions([lost], options), [lost]);
+  assert.equal(seen[lost.name], 5);
 });
