@@ -106,5 +106,5 @@ jobs:
           NPM_CONFIG_PROVENANCE: "true"
 
       - name: Verify all versions and dependencies on npm
-        if: always() && (steps.changesets.outcome == 'failure' || steps.changesets.outputs.published == 'true')
+        if: ${{ !cancelled() && (steps.changesets.outcome == 'failure' || steps.changesets.outcome == 'success') }}
         run: node scripts/verify-npm-dependency-train.mjs --require-local-published
