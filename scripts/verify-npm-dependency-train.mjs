@@ -16,7 +16,8 @@
  *     dependency (deps + peerDeps) of that published version must
  *     resolve to a version that actually exists on the registry.
  *  2. With --require-local-published (post-release gate): the version in
- *     each local package.json must exist on npm, and a package that has
+ *     each local package.json must have a downloadable tarball matching
+ *     the integrity value in its npm manifest. A package that has
  *     never been published at all is a failure rather than a note.
  *     Catches "release ran but one package silently failed to publish".
  *     npm can take a minute or two to serve a version it has accepted, so
@@ -37,13 +38,14 @@
  *   node scripts/verify-npm-dependency-train.mjs --require-local-published
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REGISTRY = "https://registry.npmjs.org";
 const REGISTRY_TIMEOUT_MS = 10_000;
-const PUBLISH_WAIT_MS = 5 * 60_000;
+const PUBLISH_WAIT_MS = 15 * 60_000;
 const PUBLISH_POLL_MS = 15_000;
 const SCOPE = "@burnt-labs/";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -203,17 +205,44 @@ async function fetchPackument(
   return doc;
 }
 
+// npm can serve a new manifest several minutes before the tarball. Fetch the
+// same archive as an installer. Never follow redirects or send credentials.
+async function tarballReady(pkg, manifest, fetchImpl) {
+  const { tarball, integrity } = manifest.dist ?? {};
+  const label = pkg.name + "@" + pkg.version;
+  const filename = pkg.name.split("/").at(-1) + "-" + pkg.version + ".tgz";
+  if (
+    tarball !== REGISTRY + "/" + pkg.name + "/-/" + filename ||
+    !integrity?.startsWith("sha512-")
+  ) {
+    throw new Error("Invalid npm tarball metadata for " + label);
+  }
+  let bytes;
+  try {
+    const response = await fetchImpl(tarball, {
+      redirect: "error",
+      signal: AbortSignal.timeout(REGISTRY_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      await response.body?.cancel();
+      return false;
+    }
+    bytes = await response.arrayBuffer();
+  } catch {
+    return false;
+  }
+  const actual =
+    "sha512-" +
+    createHash("sha512").update(new Uint8Array(bytes)).digest("base64");
+  if (actual !== integrity)
+    throw new Error("Tarball integrity mismatch for " + label);
+  return true;
+}
+
 /**
- * Re-read the registry until every package's local version is there, or until
- * `waitMs` has passed.
- *
- * npm accepts a publish before it serves the new version: on 2026-10-23 the
- * versions appeared 30 to 100 seconds after this check had read the registry
- * once and failed a release that had worked. The last document read for each
- * package stays in the packument cache, so the checks that follow judge what
- * this saw. A failed read counts as "not there yet".
- *
- * @returns the packages whose version never appeared
+ * Re-read only outstanding versions. Leave their final manifests in the
+ * cache for the dependency checks. A missing download at the deadline must
+ * fail the release even if all manifests already exist.
  */
 async function waitForLocalVersions(
   packages,
@@ -234,7 +263,10 @@ async function waitForLocalVersions(
         fetchImpl,
         fresh: true,
       }).catch(() => null);
-      if (!doc?.versions?.[pkg.version]) stillMissing.push(pkg);
+      const manifest = doc?.versions?.[pkg.version];
+      if (!manifest || !(await tarballReady(pkg, manifest, fetchImpl))) {
+        stillMissing.push(pkg);
+      }
     }
     missing = stillMissing;
     if (missing.length === 0 || now() + pollMs > deadline) return missing;
@@ -265,7 +297,14 @@ async function main() {
     `Checking npm dependency train for ${workspacePkgs.length} public packages…\n`,
   );
 
-  if (requireLocalPublished) await waitForLocalVersions(workspacePkgs);
+  if (requireLocalPublished) {
+    const missing = await waitForLocalVersions(workspacePkgs);
+    for (const pkg of missing) {
+      failures.push(
+        `${pkg.name}@${pkg.version}: npm did not serve a verified tarball before the deadline`,
+      );
+    }
+  }
 
   for (const local of workspacePkgs) {
     const doc = await fetchPackument(local.name);
@@ -345,12 +384,9 @@ async function main() {
     console.error("\n❌ npm dependency train is BROKEN:\n");
     for (const f of failures) console.error(`  • ${f}`);
     console.error(
-      "\nA published package references a version that was never published " +
-        "(usually a partial changesets publish — check the Release workflow " +
-        "logs for per-package publish errors such as ENEEDAUTH). " +
-        "Fix npm auth/trusted-publishing for the failing package(s) and " +
-        "re-run the Release workflow; changesets will publish only the " +
-        "missing versions.",
+      "\nCheck the publish log, registry manifests and tarballs. " +
+        "If npm accepted a version, allow time for distribution before retrying. " +
+        "Re-run Release on the current versioned main to check existing versions and publish any missing ones.",
     );
     // Not process.exit(1): that tears the process down before piped stdout has
     // necessarily flushed, and in CI the log is piped — the run would go red

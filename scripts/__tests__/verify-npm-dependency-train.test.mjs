@@ -14,6 +14,7 @@
  */
 
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
 import {
@@ -144,7 +145,10 @@ test("registry timeouts fail with package-specific context", async () => {
 });
 
 /** A registry whose answers change per read, on a clock that only sleeps move. */
-function fakeRegistry(reads) {
+function fakeRegistry(reads, downloads = [() => new Response("archive")]) {
+  const integrity =
+    "sha512-" + createHash("sha512").update("archive").digest("base64");
+  let count = 0;
   let clock = 0;
   const seen = {};
   return {
@@ -156,7 +160,10 @@ function fakeRegistry(reads) {
       sleep: async (ms) => {
         clock += ms;
       },
-      fetchImpl: async (url) => {
+      fetchImpl: async (url, init) => {
+        if (url.endsWith(".tgz")) {
+          return downloads[Math.min(count++, downloads.length - 1)](url, init);
+        }
         const name = decodeURIComponent(new URL(url).pathname.slice(1));
         const n = (seen[name] = (seen[name] ?? 0) + 1);
         const answer = reads[name][Math.min(n, reads[name].length) - 1];
@@ -165,7 +172,17 @@ function fakeRegistry(reads) {
           ok: true,
           status: 200,
           json: async () => ({
-            versions: Object.fromEntries(answer.map((v) => [v, {}])),
+            versions: Object.fromEntries(
+              answer.map((v) => [
+                v,
+                {
+                  dist: {
+                    tarball: `https://registry.npmjs.org/${name}/-/${name.split("/").at(-1)}-${v}.tgz`,
+                    integrity,
+                  },
+                },
+              ]),
+            ),
           }),
         };
       },
@@ -199,4 +216,74 @@ test("a version that never appears is reported once the wait runs out", async ()
 
   assert.deepEqual(await waitForLocalVersions([lost], options), [lost]);
   assert.equal(seen[lost.name], 5);
+});
+
+const pack = { name: "@burnt-labs/archive", version: "1.0.0-alpha.3" };
+const published = { [pack.name]: [[pack.version]] };
+
+test("wait for a downloadable archive after npm lists the version", async () => {
+  const { options, seen } = fakeRegistry(published, [
+    () => new Response(null, { status: 404 }),
+    () => {
+      throw new Error("timeout");
+    },
+    () => new Response("archive"),
+  ]);
+  const requests = [];
+  const fetch = options.fetchImpl;
+  options.fetchImpl = (url, init) => {
+    if (url.endsWith(".tgz")) requests.push([url, init.redirect]);
+    return fetch(url, init);
+  };
+  assert.deepEqual(await waitForLocalVersions([pack], options), []);
+  assert.equal(seen[pack.name], 3);
+  assert.deepEqual(
+    requests,
+    Array(3).fill([
+      "https://registry.npmjs.org/@burnt-labs/archive/-/archive-1.0.0-alpha.3.tgz",
+      "error",
+    ]),
+  );
+});
+
+test("an unavailable archive still fails at the deadline with a published manifest", async () => {
+  const { options, seen } = fakeRegistry(published, [
+    () => new Response("missing", { status: 404 }),
+  ]);
+  assert.deepEqual(await waitForLocalVersions([pack], options), [pack]);
+  assert.equal(seen[pack.name], 5);
+});
+
+test("reject incorrect archive bytes without retrying", async () => {
+  const { options, seen } = fakeRegistry(published, [
+    () => new Response("other"),
+  ]);
+  await assert.rejects(
+    waitForLocalVersions([pack], options),
+    /integrity mismatch/,
+  );
+  assert.equal(seen[pack.name], 1);
+});
+
+test("reject absent integrity and unexpected URLs before a download", async () => {
+  for (const dist of [
+    undefined,
+    { tarball: "https://example.org/archive.tgz", integrity: "sha512-test" },
+    {
+      tarball:
+        "https://registry.npmjs.org/@burnt-labs/archive/-/archive-1.0.0-alpha.3.tgz",
+    },
+  ]) {
+    const { options } = fakeRegistry(published);
+    let reads = 0;
+    options.fetchImpl = async () => {
+      reads++;
+      return Response.json({ versions: { [pack.version]: { dist } } });
+    };
+    await assert.rejects(
+      waitForLocalVersions([pack], options),
+      /Invalid npm tarball metadata/,
+    );
+    assert.equal(reads, 1);
+  }
 });

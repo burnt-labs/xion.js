@@ -51,7 +51,7 @@ test("only the publish job runs on GitHub-hosted Linux after shared quality", ()
   assert.match(workflow, /script: pnpm publish:packages/);
   assert.match(
     workflow,
-    /always\(\).*outcome == 'failure'.*outputs.published == 'true'/,
+    /!cancelled\(\).*steps\.changesets\.outcome == 'failure'.*steps\.changesets\.outcome == 'success'/,
   );
   assert.match(
     workflow,
