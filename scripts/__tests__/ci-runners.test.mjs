@@ -6,7 +6,7 @@ const workflows = new URL("../../.github/workflows/", import.meta.url);
 const files = readdirSync(workflows).filter((file) => /\.ya?ml$/.test(file));
 
 for (const file of files) {
-  test(`${file}: runs on Ubicloud or the shared workflows`, () => {
+  test(`${file}: uses approved runners`, () => {
     const source = readFileSync(new URL(file, workflows), "utf8");
     if (/^# Shared workflow caller:/.test(source)) {
       // Shared callers run no job of their own; the called workflow picks
@@ -27,6 +27,13 @@ for (const file of files) {
     assert.match(source, /^# Sanctioned bespoke:/);
     const labels = [...source.matchAll(/^\s*runs-on:\s*(\S[^\n]*)$/gm)];
     assert.equal(labels.length, (source.match(/^\s*runs-on:/gm) || []).length);
+    if (file === "release.yml") {
+      assert.deepEqual(
+        labels.map(([, label]) => label),
+        ["ubuntu-latest"],
+      );
+      return;
+    }
     for (const [, label] of labels) {
       assert.match(
         label,

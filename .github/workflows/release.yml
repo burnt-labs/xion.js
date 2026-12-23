@@ -1,48 +1,111 @@
-# Shared workflow caller: github-workflows npm-changesets. Releases the
-# packages with Changesets through the organization's shared flow. Merges accumulate
-# changeset files, the flow maintains the version pull request, and merging
-# that pull request publishes to npm via OIDC trusted publishing, with no npm
-# token.
-#
-# This file is every published package's npm trusted publisher: OIDC
-# identifies the top-level workflow, so the filename must stay release.yml.
-#
-# The shared flow runs the gates in .github/quality-policy.jsonc first, then
-# builds and publishes on Ubicloud. Its release job serializes runs per
-# repository without cancelling, because a run cancelled between publishing
-# and tagging leaves versions on the registry with nothing behind them. That
-# is why this caller declares no concurrency of its own.
-
+# Sanctioned bespoke: npm rejects provenance from the shared Changesets
+# runner. Return to the shared flow when it supports GitHub-hosted publishing
+# and externally prepared version PRs. See .github/CI-MIGRATION.md.
+# Keep this filename. All seven npm trusted publishers bind to release.yml.
 name: Release
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  release:
+  quality:
+    uses: burnt-labs/github-workflows/.github/workflows/required-quality.yml@5624271eb94c885c6cd2845366a6d5f2995137f4 # v1.11.1
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: quality
+    runs-on: ubuntu-latest
+    concurrency:
+      group: npm-changesets-${{ github.repository }}
+      cancel-in-progress: false
     permissions:
-      # The version pull request, and the tags and releases Changesets
-      # creates after publishing.
       contents: write
-      pull-requests: write
-      # npm trusted publishing (OIDC).
+      pull-requests: read
       id-token: write
-    uses: burnt-labs/github-workflows/.github/workflows/npm-changesets.yml@5624271eb94c885c6cd2845366a6d5f2995137f4 # v1.11.1
-    with:
-      version-command: pnpm version:packages
-      publish-command: pnpm publish:packages
-      # npm publishes are not transactional: changesets can publish some
-      # packages and fail on others (e.g. ENEEDAUTH on 2026-06-11 left
-      # abstraxion-react-native@latest depending on an unpublished
-      # abstraxion-js version). The shared flow runs this after any publish
-      # attempt, a failed one included, and it fails the run with a report of
-      # which versions are missing from npm.
-      post-publish-command: node scripts/verify-npm-dependency-train.mjs --require-local-published
-      pr-title: "chore(release): version packages 🦋"
-      pr-commit: "chore: update versions"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check for pending changesets
+        id: plan
+        shell: bash
+        run: |
+          for file in .changeset/*.md .changeset/*/changes.json; do
+            if [[ -f "$file" && "$file" != .changeset/README.md ]]; then
+              echo "::notice::Pending changesets. Merge a signed version PR before publishing."
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.plan.outputs.publish == 'true'
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Check publishing credentials and runner
+        id: credentials
+        if: steps.plan.outputs.publish == 'true'
+        shell: bash
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}"
+          test -z "${NODE_AUTH_TOKEN:-}${NPM_TOKEN:-}"
+          for npmrc in "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}" .npmrc; do
+            [[ -f "$npmrc" ]] || continue
+            if grep -E '(_authToken|_auth|_password|tokenHelper|certfile|keyfile)[[:space:]]*=' "$npmrc" |
+               grep -vE '_authToken[[:space:]]*=[[:space:]]*(\$\{NODE_AUTH_TOKEN\})?[[:space:]]*$' > /dev/null; then
+              echo "::error::Unexpected registry credentials in npm configuration."
+              exit 1
+            fi
+          done
+      - name: Pin the release tools
+        if: steps.plan.outputs.publish == 'true'
+        run: |
+          npm install --global npm@12
+          test "$(npm --version | cut -d. -f1)" = 12
+          corepack enable pnpm
+
+      - name: Install
+        if: steps.plan.outputs.publish == 'true'
+        run: ${{ fromJSON(needs.quality.outputs.quality-policy).commands.install }}
+      - name: Build
+        if: steps.plan.outputs.publish == 'true'
+        run: ${{ fromJSON(needs.quality.outputs.quality-policy).commands.build }}
+
+      - name: Verify main before publishing
+        id: current
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main advanced to $head. Check its release run."
+          fi
+
+      - name: Publish unshipped versions with provenance
+        if: steps.current.outputs.publish == 'true'
+        id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          publish-script: pnpm publish:packages
+          push-with-git-cli: false
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NPM_CONFIG_PROVENANCE: "true"
+
+      - name: Verify all versions and dependencies on npm
+        if: always() && (steps.changesets.outcome == 'failure' || steps.changesets.outputs.published == 'true')
+        run: node scripts/verify-npm-dependency-train.mjs --require-local-published
