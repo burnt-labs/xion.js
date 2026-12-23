@@ -16,9 +16,10 @@
  * module works in browsers, Node and React Native.
  */
 
-import { fromBech32, toBech32 } from "@cosmjs/encoding";
+import { toBech32 } from "@cosmjs/encoding";
 import {
   AUTHENTICATOR_TYPE,
+  fromBech32,
   normalizeEthereumAddress,
   normalizeSecp256k1PublicKey,
   type AuthenticatorType,
