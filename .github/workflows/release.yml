@@ -19,13 +19,14 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     needs: quality
-    runs-on: ubuntu-latest
+    runs-on:
+      group: github-linux
+      labels: github-amd64
     concurrency:
       group: npm-changesets-${{ github.repository }}
       cancel-in-progress: false
     permissions:
       contents: write
-      pull-requests: read
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,7 +51,6 @@ jobs:
         if: steps.plan.outputs.publish == 'true'
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
 
       - name: Check publishing credentials and runner
         id: credentials
@@ -98,12 +98,11 @@ jobs:
       - name: Publish unshipped versions with provenance
         if: steps.current.outputs.publish == 'true'
         id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          publish-script: pnpm publish:packages
-          push-with-git-cli: false
+          script: pnpm publish:packages
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org
           NPM_CONFIG_PROVENANCE: "true"
 
       - name: Verify all versions and dependencies on npm

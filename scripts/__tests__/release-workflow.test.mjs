@@ -30,7 +30,10 @@ test("the pinned pnpm keeps its own flags out of npm publish", () => {
 
 test("only the publish job runs on GitHub-hosted Linux after shared quality", () => {
   assert.match(workflow, /required-quality\.yml@[0-9a-f]{40} # v\d+\.\d+\.\d+/);
-  assert.match(workflow, /needs: quality\n    runs-on: ubuntu-latest/);
+  assert.match(
+    workflow,
+    /needs: quality\n    runs-on:\n      group: github-linux\n      labels: github-amd64/,
+  );
   assert.match(workflow, /github.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /test "\$RUNNER_ENVIRONMENT" = github-hosted/);
@@ -42,8 +45,10 @@ test("only the publish job runs on GitHub-hosted Linux after shared quality", ()
     /pull-requests: write|secrets\.|version-script:|SSH_SIGNING_PK/,
   );
   assert.match(workflow, /persist-credentials: false/);
-  assert.match(workflow, /push-with-git-cli: false/);
-  assert.match(workflow, /publish-script: pnpm publish:packages/);
+  assert.doesNotMatch(workflow, /registry-url:|pull-requests:/);
+  assert.match(workflow, /uses: changesets\/action\/publish@[0-9a-f]{40}/);
+  assert.match(workflow, /NPM_CONFIG_REGISTRY: https:\/\/registry\.npmjs\.org/);
+  assert.match(workflow, /script: pnpm publish:packages/);
   assert.match(
     workflow,
     /always\(\).*outcome == 'failure'.*outputs.published == 'true'/,

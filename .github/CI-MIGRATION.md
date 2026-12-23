@@ -39,7 +39,7 @@ The only workflow edits are runner scalars and explanatory headers.
 
 ## npm publishing with provenance
 
-The public packages require GitHub-hosted publishing. In [run 51225993229](https://github.com/burnt-labs/xion.js/actions/runs/51225993229/job/158229030556), npm rejected the provenance bundle from Ubicloud. Keep the filename `release.yml`, the trusted publisher configured on npm, and use `ubuntu-latest` for this job. The shared quality workflow still gates publication on Ubicloud.
+The public packages require GitHub-hosted publishing. In [run 51225993229](https://github.com/burnt-labs/xion.js/actions/runs/51225993229/job/158229030556), npm rejected the provenance bundle from Ubicloud. Keep the filename `release.yml`, the trusted publisher configured on npm, and use `github-amd64` in the `github-linux` runner group for this job. The shared quality workflow still gates publication on Ubicloud.
 
 A maintainer or bot runs `pnpm version:packages` and opens a signed pull request. GitHub Actions cannot open version PRs under the organization policy. The release job skips pending changesets and checks the head of `main` again after building. If a push supersedes a release, check the newer run and the published versions before closing the release task. After a partial publish, rerun Release on the current versioned `main` to publish missing versions. Check the dependency report, dist-tags and GitHub tags.
 

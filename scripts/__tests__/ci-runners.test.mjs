@@ -25,15 +25,16 @@ for (const file of files) {
       return;
     }
     assert.match(source, /^# Sanctioned bespoke:/);
-    const labels = [...source.matchAll(/^\s*runs-on:\s*(\S[^\n]*)$/gm)];
-    assert.equal(labels.length, (source.match(/^\s*runs-on:/gm) || []).length);
     if (file === "release.yml") {
-      assert.deepEqual(
-        labels.map(([, label]) => label),
-        ["ubuntu-latest"],
+      assert.equal((source.match(/^    runs-on:/gm) || []).length, 1);
+      assert.match(
+        source,
+        /runs-on:\n      group: github-linux\n      labels: github-amd64\n/,
       );
       return;
     }
+    const labels = [...source.matchAll(/^\s*runs-on:\s*(\S[^\n]*)$/gm)];
+    assert.equal(labels.length, (source.match(/^\s*runs-on:/gm) || []).length);
     for (const [, label] of labels) {
       assert.match(
         label,
