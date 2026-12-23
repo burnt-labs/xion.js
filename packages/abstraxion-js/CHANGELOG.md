@@ -1,5 +1,15 @@
 # @burnt-labs/abstraxion-js
 
+## 1.0.0-alpha.8
+
+### Patch Changes
+
+- Updated dependencies [[`a31abea`](https://github.com/burnt-labs/xion.js/commit/a31abead333ff0c5fb56035880430ca91fd695fa)]:
+  - @burnt-labs/account-management@1.0.0-alpha.19
+  - @burnt-labs/constants@0.1.0-alpha.27
+  - @burnt-labs/abstraxion-core@1.0.0-alpha.77
+  - @burnt-labs/signers@1.0.0-alpha.15
+
 ## 1.0.0-alpha.7
 
 ### Minor Changes
