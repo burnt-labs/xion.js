@@ -6,8 +6,8 @@
     "memory/notes/bech32-decoding-consumer-compatibility.md": "856f0004f67e0ef158544b9fc18adccf30e2264b573a4d6a81d8ed8386723377",
     "memory/notes/daodao-live-schema-drift-gate.md": "237a3b11878c64c71266326eff35d82ab9cb0e1ca8dfe483f4a2e7240de943bf",
     "memory/notes/release-verification-requires-installable-tarballs.md": "cc857b41b1473bbe32ccce65be5139dc31586b543dd0fa65e909622b98d9210f",
-    "stats.json": "6b3dddd9ed04f36fe93600a6f1f7ab0b7ded1768dfcb33f723b4342b24721154"
+    "stats.json": "7774906f43e792f8b1a1a84d6dae51d4b10a7a9ca7d540833649c80b1aa4c441"
   },
-  "sealed": "21f640fa0a7621e43baf06a9093805e8afe9bfbf",
+  "sealed": "2997c8df459175a492536a1294b91788c1097106",
   "version": 1
 }
