@@ -319,6 +319,7 @@ export const AbstraxionEmbed = forwardRef<HTMLDivElement, AbstraxionEmbedProps>(
         {/* Login button — shown when inactive with "button" view or on error */}
         {showButton && (
           <button
+            type="button"
             className={loginButtonClassName}
             style={loginButtonStyle}
             onClick={handleLogin}

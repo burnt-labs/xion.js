@@ -127,20 +127,25 @@ describe("AbstraxionEmbed", () => {
     );
   });
 
-  it("calls login() when the button is clicked", async () => {
-    const mockLogin = vi.fn().mockResolvedValue(undefined);
-    const context = createContextValue({ login: mockLogin });
+  it("starts login without submitting the surrounding form", () => {
+    const context = createContextValue();
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
 
-    const { container } = render(
-      <AbstraxionContext.Provider value={context as any}>
-        <AbstraxionEmbed />
+    const { getByRole } = render(
+      <AbstraxionContext.Provider value={context}>
+        <form onSubmit={onSubmit}>
+          <AbstraxionEmbed loginLabel="Sign in" />
+          <button type="submit">Continue</button>
+        </form>
       </AbstraxionContext.Provider>,
     );
 
-    const button = container.querySelector("button")!;
-    fireEvent.click(button);
+    fireEvent.click(getByRole("button", { name: "Sign in" }));
+    expect(context.login).toHaveBeenCalledTimes(1);
+    expect(onSubmit).not.toHaveBeenCalled();
 
-    expect(mockLogin).toHaveBeenCalled();
+    fireEvent.click(getByRole("button", { name: "Continue" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it("calls login() automatically when idleView='fullview'", async () => {
