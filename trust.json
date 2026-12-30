@@ -1,13 +1,14 @@
 {
   "files": {
     "dismissals.jsonl": "747f982a9627aa795ecee4933fb70737fcdedeb33b2bced31d6cf02d86ac1a12",
-    "memory/INDEX.md": "d46ebb712e0e39a986b55c1317827ec94314d2ec3428657fac4aff3935f9d73b",
+    "memory/INDEX.md": "76f1461797bf937166555bb5dc29e165dc5a01950de0b724cd73bc39b4906cfd",
     "memory/notes/auto-fee-simulation-includes-fee-deduction.md": "9ed87dde06cf1f6dab7679003c87fc34395a2892c7e85846509a9b7d64fb5bda",
     "memory/notes/bech32-decoding-consumer-compatibility.md": "856f0004f67e0ef158544b9fc18adccf30e2264b573a4d6a81d8ed8386723377",
     "memory/notes/daodao-live-schema-drift-gate.md": "237a3b11878c64c71266326eff35d82ab9cb0e1ca8dfe483f4a2e7240de943bf",
+    "memory/notes/embedded-auth-controls-preserve-host-form-submission.md": "ef023566ab612eb8e0b7b0007545ec28b324a8cf50593efa87cbf6f587e0d60d",
     "memory/notes/release-verification-requires-installable-tarballs.md": "cc857b41b1473bbe32ccce65be5139dc31586b543dd0fa65e909622b98d9210f",
     "stats.json": "577ecc89c783f9d176a8384f850d5571503be268be73b9459766afcc600599fa"
   },
-  "sealed": "e82cf02c58c06c15dbbd0bc78897fb9137926fea",
+  "sealed": "deb78422c5badacf9bbabfbea12ff0f03d478767",
   "version": 1
 }
