@@ -7,8 +7,8 @@
     "memory/notes/daodao-live-schema-drift-gate.md": "237a3b11878c64c71266326eff35d82ab9cb0e1ca8dfe483f4a2e7240de943bf",
     "memory/notes/embedded-auth-controls-preserve-host-form-submission.md": "ef023566ab612eb8e0b7b0007545ec28b324a8cf50593efa87cbf6f587e0d60d",
     "memory/notes/release-verification-requires-installable-tarballs.md": "cc857b41b1473bbe32ccce65be5139dc31586b543dd0fa65e909622b98d9210f",
-    "stats.json": "202a50ff1f04e81d85a825c184aea2a50dafaf1cf772e6800769a92132a07bb9"
+    "stats.json": "27df835372bcb05911bc60b0a7ab4afb574ace90a58867b9d15b7ffcc66c274a"
   },
-  "sealed": "723363f2ed30cb081a6ae174c2bec1adce8f9201",
+  "sealed": "28dc0cfe31447207bcb6f30c009c5962306c5b46",
   "version": 1
 }
